@@ -1,7 +1,8 @@
 #include <iostream>
 
-#include "../include/listener.h"
 #include "../include/epoll.h"
+#include "../include/listener.h"
+
 
 class EchoConnection : public Connection
 {

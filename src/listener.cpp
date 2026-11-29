@@ -47,7 +47,26 @@ Connection::~Connection()
     ::close(sock_fd_);
     printf("~Connection:{}%d\n", sock_fd_);
 }
+Listener::Listener(int domain, int max_connections) : domain_(domain),
+                                                      backlog_(max_connections)
+{
+    listen_fd_ = ::socket(domain_, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (listen_fd_ == -1)
+    {
+        std::stringstream errinfo;
+        errinfo << "socket:" << strerror(errno);
+        throw std::runtime_error(errinfo.str());
+    }
 
+    printf("Listener:{} %d \n", listen_fd_);
+}
+
+Listener::~Listener()
+{
+    ::close(listen_fd_);
+
+    printf("~Listener:{} %d \n", listen_fd_);
+}
 void Listener::Listen(const std::string &ipaddr, int port)
 {
     int optval = 1;

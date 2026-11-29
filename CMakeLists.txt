@@ -9,6 +9,8 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-std=c++23")
 
 add_library(${PROJECT_NAME}
@@ -17,9 +19,9 @@ src/pipe_ret_t.cpp
 src/tcp_client.cpp
 src/common.cpp
 src/epoll.cpp
+src/stream.cpp
 src/listener.cpp
 src/client.cpp)
-
 
 option(SERVER_EXAMPLE "Build SERVER" ON)
 option(SAMPLE "Enable the sample feature for demonstration purposes" ON)
