@@ -1,5 +1,3 @@
-
-
 #include <cstring>
 #include <sstream>
 #include <stdexcept>
@@ -65,7 +63,7 @@ Listener::~Listener()
 {
     ::close(listen_fd_);
 
-    printf("~Listener:{} %d \n", listen_fd_);
+    printf("~Listener:{} %d \n ", listen_fd_);
 }
 void Listener::Listen(const std::string &ipaddr, int port)
 {

@@ -20,7 +20,7 @@
                 "${workspaceFolder}/.vscode/stubs",
                 "C:/msys64/usr/include/**",
                 "C:/msys64/usr/include/sys/**",
-                "C:/msys64/usr/include/asm/**"
+                "C:/msys64/usr/include/asm/**",
             ],
             "forcedInclude": [
                 "${workspaceFolder}/.vscode/stubs/posix_stubs.h"

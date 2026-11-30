@@ -49,7 +49,7 @@ Epoll::Epoll(int maxEvents) : maxevents_(maxEvents), loop_flag_(false)
         errinfo << "Failed to add eventfd to epoll:" << strerror(errno);
         throw std::runtime_error(errinfo.str());
     }
-    // spdlog::debug("Debug: {}", epollfd_);
+
     printf("Debug:{}%d\n", epollfd_);
 }
 
@@ -57,7 +57,6 @@ Epoll::~Epoll()
 {
     ::close(efd_);
     ::close(epollfd_);
-    // spdlog::debug("~Epoll:{}", epollfd_);
     printf("~Epoll:{}%d\n", epollfd_);
 }
 
@@ -106,7 +105,7 @@ void Epoll::Join(int sock_fd, std::shared_ptr<Pollable> poller_ptr)
         throw std::runtime_error(errinfo.str());
     }
 
-    printf("[DBG] Epoll Join:%d with events:0x%X\n", sock_fd, static_cast<unsigned int>(ev.events));
+    printf("[DBG] Epoll Join:%d with events:0x%X\n ", sock_fd, static_cast<unsigned int>(ev.events));
 }
 
 void Epoll::Leave(int sock_fd)

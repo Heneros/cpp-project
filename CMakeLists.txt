@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.8.1)
 project(cpp_tcp)
 
 find_package(Threads)
-find_package(spdlog REQUIRED)
+
 find_package(fmt REQUIRED)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -16,6 +16,7 @@ set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-std=c++23")
 add_library(${PROJECT_NAME}
 src/tcp_server.cpp
 src/pipe_ret_t.cpp
+src/connector.cpp
 src/tcp_client.cpp
 src/common.cpp
 src/epoll.cpp
@@ -35,6 +36,8 @@ if(SERVER_EXAMPLE)
 
         add_executable(tcp_server examples/server_example.cpp)
 
+
+  
         target_link_libraries(tcp_server ${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
