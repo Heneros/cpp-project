@@ -1,49 +1,50 @@
 #pragma once
 
 #include <string>
-#include <thread>
-#include <mutex>
 #include <functional>
 #include <atomic>
-
 #include <memory>
+#include <vector>
 
-#include <expected>
-
-
+#include "client_observer.h"
 #include "client_event.h"
 #include "file_descriptor.h"
+#include "pollable.h"
 
-class Client
+class Client : public ReadWritable
 {
     using client_event_handler_t = std::function<void(const Client &, ClientEvent, const std::string &)>;
 
 private:
     FileDescriptor _sockfd;
     std::string _ip = "";
-    std::atomic<bool> _isConnected;
-    std::jthread *_receiveThread = nullptr;
+    std::atomic<bool> _isConnected{true};
+
+    std::vector<char> _write_buffer;
+
     client_event_handler_t _eventHandlerCallback;
 
-    void setConnected(bool flag) { _isConnected = flag; }
-    void receiveTask();
-    void terminateReceiveThread();
+    void publishEvent(ClientEvent clientEvent, const std::string &msg = "");
 
 public:
-    Client(int);
+    Client(int fd);
+    ~Client() override;
 
     bool operator==(const Client &other) const;
 
     void setIp(const std::string &ip) { _ip = ip; };
     std::string getIp() const { return _ip; }
 
-    void setEventsHandler(const client_event_handler_t &eventHandler) { _eventHandlerCallback = eventHandler; };
-    void publishEvent(ClientEvent clientEvent, const std::string &msg = "");
+    void setEventHandler(const client_event_handler_t &eventHandler) { _eventHandlerCallback = eventHandler; };
+
     bool isConnected() const { return _isConnected; }
 
-    void startListen();
-    void send(const char *msg, size_t msgSize) const;
-
+    void send(const char *msg, size_t msgSize);
     void close();
     void print() const;
+
+protected:
+    void OnRead(int sock_fd) override;
+    void OnWrite(int sock_fd) override;
+    void OnClose(int sock_fd) override;
 };

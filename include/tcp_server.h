@@ -23,33 +23,34 @@
 #include "client.h"
 #include "file_descriptor.h"
 #include "pipe_ret_t.h"
+#include "pollable.h"
 
-class TcpServer
+class TcpServer : public Acceptable
 {
 private:
     FileDescriptor _sockfd;
     struct sockaddr_storage _serverAddress;
-    struct sockaddr_storage _clientAddress;
-
     socklen_t _serverAddressLength;
+
+    std::unordered_map<int, std::shared_ptr<Client>> _clients;
+    std::vector<server_observer_t> _subscribers;
+
+    struct sockaddr_storage _clientAddress;
     socklen_t _clientAddressLength;
 
     fd_set _fds;
 
-    // std::vector<Client *> _clients;
-    // std::vector<std::unique_ptr<Client>> _clients;
     std::vector<std::shared_ptr<Client>> _clients;
     std::vector<server_observer_t> _subscribers;
-
-    std::mutex _subscribersMtx;
-    std::mutex _clientsMtx;
 
     std::unique_ptr<std::jthread> _clientsRemoverThread;
 
     std::atomic<bool> _stopRemoveClientsTask;
+
     void publishClientMsg(const Client &client, const char *msg, size_t msgSize);
     void publishClientDisconnected(const std::string &, const std::string &);
-    pipe_ret_t waitForClient(uint32_t timeout);
+
+    std::expected<void, std::string> waitForClient(uint32_t timeout);
     void clientEventHandler(const Client &, ClientEvent, const std::string &msg);
 
     void removeDeadClients();
@@ -62,7 +63,9 @@ public:
     TcpServer();
     ~TcpServer();
 
-    std::expected<void, std::string> start(int port, int maxNumOfClients = 5, bool removeDeadClientsAutomatically = true);
+    std::expected<void, std::string> start(int port, int maxNumOfClients = 5);
+
+    // std::expected<void, std::string> start(int port, int maxNumOfClients = 5, bool removeDeadClientsAutomatically = true);
 
     void initializeSocket();
     void bindAddress(int port);
@@ -74,8 +77,8 @@ public:
     std::expected<void, std::string> sendToAllClients(const char *msg, size_t size);
     std::expected<void, std::string> sendToClient(const std::string &clientIP, const char *msg, size_t size);
 
-    pipe_ret_t deleteClient(const std::string &clientIp);
+    std::expected<void, std::string> deleteClient(const std::string &clientIp);
 
-    pipe_ret_t close();
+    std::expected<void, std::string> close();
     void printClients();
 };

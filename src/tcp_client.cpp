@@ -51,18 +51,6 @@ pipe_ret_t TcpClient::connectTo(const std::string &address, int port)
     return pipe_ret_t::success();
 }
 
-// void TcpClient::initializeSocket()
-// {
-//     pipe_ret_t ret;
-//     // _sockfd.set(socket(AF_INET, SOCK_STREAM, 0));
-//     _sockfd.set(socket(AF_INET6, SOCK_STREAM, 0));
-//     const bool socketFailed = (_sockfd.get() == -1);
-//     if (socketFailed)
-//     {
-//         throw std::runtime_error(strerror(errno));
-//     }
-// }
-
 void TcpClient::setAddress(const std::string &address, int port)
 {
     struct addrinfo hints{}, *res = nullptr;

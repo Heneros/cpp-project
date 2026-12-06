@@ -140,7 +140,6 @@ std::expected<void, std::string> TcpServer::start(int port, int maxNumOfClients,
 
 void TcpServer::removeDeadClients()
 {
-    // std::vector<Client *>::const_iterator clientToRemove;
 
     while (!_stopRemoveClientsTask.load())
     {
@@ -150,7 +149,6 @@ void TcpServer::removeDeadClients()
 
             while (clientToRemove != _clients.end())
             {
-                /// Client *client = clientToRemove->get();
                 if (!(*clientToRemove)->isConnected())
                 {
                     clientToRemove = _clients.erase(clientToRemove);
@@ -404,12 +402,10 @@ std::expected<void, std::string> TcpServer::sendToClient(const Client &client, c
 {
     try
     {
-
         client.send(msg, size);
     }
     catch (const std::runtime_error &error)
     {
-
         return std::unexpected(error.what());
     }
     return {};

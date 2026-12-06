@@ -38,6 +38,8 @@ void onClientDisconnected(const std::string &ip, const std::string &msg)
     std::cout << "Client: " << ip << " disconnected. Reason: " << msg << "\n";
     printMenu();
 }
+
+
 void acceptClientsLoop()
 {
     while (keepRunning.load())

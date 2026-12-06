@@ -5,6 +5,7 @@
 #include <mutex>
 #include <memory>
 #include <atomic>
+#include <expected>
 
 #include <sys/epoll.h>
 #include "pollable.h"

@@ -10,13 +10,18 @@
 
 #include "../include/client.h"
 #include "../include/common.h"
+#include "client.h"
 
 Client::Client(int fileDescriptor)
 {
     _sockfd.set(fileDescriptor);
-    setConnected(false);
+    // NewFunction();
 }
 
+void Client::NewFunction()
+{
+    setConnected(false);
+}
 bool Client::operator==(const Client &other) const
 {
     if ((this->_sockfd.get() == other._sockfd.get()) &&

@@ -178,7 +178,6 @@ void Epoll::Wait()
             {
                 if (events[i].events & EPOLLHUP)
                 {
-                    // confirm socket state
                     ssize_t result = ::recv(fd, nullptr, 0, MSG_DONTWAIT);
                     if (result < 0)
                     {
