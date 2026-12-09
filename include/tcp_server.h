@@ -40,9 +40,6 @@ private:
 
     fd_set _fds;
 
-    std::vector<std::shared_ptr<Client>> _clients;
-    std::vector<server_observer_t> _subscribers;
-
     std::unique_ptr<std::jthread> _clientsRemoverThread;
 
     std::atomic<bool> _stopRemoveClientsTask;
@@ -65,8 +62,6 @@ public:
 
     std::expected<void, std::string> start(int port, int maxNumOfClients = 5);
 
-    // std::expected<void, std::string> start(int port, int maxNumOfClients = 5, bool removeDeadClientsAutomatically = true);
-
     void initializeSocket();
     void bindAddress(int port);
     void listenToClients(int maxNumOfClients);
@@ -81,4 +76,7 @@ public:
 
     std::expected<void, std::string> close();
     void printClients();
+
+protected:
+    void OnAccept(int listen_sock) override;
 };

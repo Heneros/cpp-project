@@ -23,8 +23,10 @@
 #include "client_observer.h"
 #include "pipe_ret_t.h"
 #include "file_descriptor.h"
+#include "pollable.h"
+#include "client_event.h"
 
-class TcpClient
+class TcpClient : public ReadWritable
 {
 private:
     FileDescriptor _sockfd;
@@ -50,7 +52,8 @@ private:
     void terminateReceiveThread();
 
 public:
-    TcpClient();
+    TcpClient(int fd);
+    // TcpClient();
 
     ~TcpClient();
 
@@ -65,5 +68,6 @@ public:
         return _actionsCount.load();
     }
 
+    int Sock() const { return _sockfd.get(); };
     pipe_ret_t close();
 };
