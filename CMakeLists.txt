@@ -17,7 +17,7 @@ add_library(${PROJECT_NAME}
 src/tcp_server.cpp
 src/pipe_ret_t.cpp
 src/connector.cpp
-src/tcp_client.cpp
+ 
 src/common.cpp
 src/epoll.cpp
 src/stream.cpp

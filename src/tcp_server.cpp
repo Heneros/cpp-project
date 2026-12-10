@@ -226,13 +226,56 @@ void TcpServer::publishClientDisconnected(const std::string &clientIP, const std
         }
     }
 }
+
 void TcpServer::OnAccept(int listen_sock)
 {
     struct sockaddr_storage client_addr;
     socklen_t client_len = sizeof(client_addr);
 
-    
+    int new_fd = ::accept(listen_sock, (struct sockaddr *)&client_addr, &client_len);
+    if (new_fd == -1)
+    {
+        if (errno == EAGAIN || errno == EWOULDBLOCK)
+        {
+            return;
+        }
+        std::cerr << "accepted failed" << strerror(errno) << "\n";
+        return;
+    }
+    char ipStr[INET6_ADDRSTRLEN];
+    std::string clientIp;
+    if (client_addr.ss_family == AF_INET)
+    {
+        struct sockaddr_in *ipv4_addr = (struct sockaddr_in *)&client_addr;
+        inet_ntop(AF_INET, &ipv4_addr->sin_addr, ipStr, sizeof(ipStr));
+        clientIp = ipStr;
+    }
+    else if (client_addr.ss_family == AF_INET6)
+    {
+        struct sockaddr_in6 *ipv6_addr = (struct sockaddr_in6 *)&client_addr;
+        if (IN6_IS_ADDR_V4MAPPED(&ipv6_addr->sin6_addr))
+        {
+            struct in_addr ipv4_addr;
+            std::memcpy(&ipv4_addr, &ipv6_addr->sin6_addr.s6_addr[12], 4);
+            inet_ntop(AF_INET, &ipv4_addr, ipStr, sizeof(ipStr));
+        }
+        else
+        {
+            inet_ntop(AF_INET6, &ipv6_addr->sin6_addr, ipStr, sizeof(ipStr));
+        }
+        clientIp = ipStr;
+    }
+    auto newClient = std::make_shared<Client>(new_fd);
+    newClient->setIp(clientIp);
+
+    using namespace std::placeholders;
+    newClient->setEventHandler(std::bind(&TcpServer::clientEventHandler, this, _1, _2, _3));
+    {
+        _clients[new_fd] = newClient;
+    }
+    Epoll::GetInstance()->Join(new_fd, newClient);
 }
+
 std::expected<void, std::string> TcpServer::sendToAllClients(const char *msg, size_t size)
 {
 

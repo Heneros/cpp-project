@@ -15,6 +15,7 @@
 #include <mutex>
 #include <atomic>
 #include <optional>
+#include <expected>
 
 #include <cstring>
 #include <stdexcept>
@@ -26,7 +27,7 @@
 #include "pollable.h"
 #include "client_event.h"
 
-class TcpClient : public ReadWritable
+class TcpClient : public ReadWritable, public std::enable_shared_from_this<TcpClient>
 {
 private:
     FileDescriptor _sockfd;
@@ -57,7 +58,7 @@ public:
 
     ~TcpClient();
 
-    pipe_ret_t connectTo(const std::string &address, int port);
+    std::expected<void, std::string> connectTo(const std::string &address, int port);
     pipe_ret_t sendMsg(const char *msg, size_t size);
 
     void subscribe(const client_observer_t &observer);

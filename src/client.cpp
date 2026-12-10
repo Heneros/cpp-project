@@ -7,15 +7,14 @@
 #include <iostream>
 
 // #include <thread>
-
+#include "../include/epoll.h"
 #include "../include/client.h"
 #include "../include/common.h"
-#include "client.h"
+#include "../include/client.h"
 
 Client::Client(int fileDescriptor)
 {
     _sockfd.set(fileDescriptor);
-    // NewFunction();
 }
 
 void Client::NewFunction()
@@ -98,9 +97,19 @@ void Client::receiveTask()
     }
 }
 
+void Client::OnClose(int sock_fd)
+{
+    _isConnected = false;
+    publishEvent(ClientEvent::DISCONNECTED, "Connection closed by Epoll");
+    ::close(sock_fd);
+}
+
 void Client::publishEvent(ClientEvent clientEvent, const std::string &msg)
 {
-    _eventHandlerCallback(*this, clientEvent, msg);
+    if (_eventHandlerCallback)
+    {
+        _eventHandlerCallback(*this, clientEvent, msg);
+    }
 }
 
 void Client::print() const
@@ -111,24 +120,18 @@ void Client::print() const
               << "Connected?: " << connected << std::endl
               << "Socket FD: " << _sockfd.get() << std::endl;
 }
-
-void Client::terminateReceiveThread()
+void Client::OnClose(int sock_fd)
 {
-    setConnected(false);
-    if (_receiveThread)
-    {
-        _receiveThread->join();
-        delete _receiveThread;
-        _receiveThread = nullptr;
-    }
+    _isConnected = false;
+    publishEvent(ClientEvent::DISCONNECTED, "Connection closed by Epoll");
+    ::close(sock_fd);
 }
 
 void Client::close()
 {
-    terminateReceiveThread();
-    const bool closeFailed = (::close(_sockfd.get()) == -1);
-    if (closeFailed)
+    if (_isConnected)
     {
-        throw std::runtime_error(strerror(errno));
+        _isConnected = false;
+        ::close(_sockfd.get());
     }
 }

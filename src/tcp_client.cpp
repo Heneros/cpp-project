@@ -1,6 +1,7 @@
 
 #include "../include/tcp_client.h"
 #include "../include/common.h"
+#include "../include/epoll.h"
 
 TcpClient::TcpClient()
 {

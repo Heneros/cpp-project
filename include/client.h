@@ -38,7 +38,7 @@ public:
     void setEventHandler(const client_event_handler_t &eventHandler) { _eventHandlerCallback = eventHandler; };
 
     bool isConnected() const { return _isConnected; }
-    
+
     int Sock() const { return _sockfd.get(); }
 
     void send(const char *msg, size_t msgSize);
