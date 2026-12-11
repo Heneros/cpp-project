@@ -174,7 +174,7 @@ bool handleMenuSelection(int selection)
 int main()
 {
 
-     auto startRet = server.start(65123, 10, true);
+     auto startRet = server.start(65123, 10);
     if (!startRet.has_value())
     {
         std::cout << "Error loading server: " << startRet.error() << "\n";
@@ -186,6 +186,9 @@ int main()
     observer1.disconnectionHandler = onClientDisconnected;
     observer1.wantedIP = "";
     server.subscribe(observer1);
+
+        std::cout << "Starting Epoll event loop...\n";
+    Epoll::GetInstance()->Wait(); 
 
     std::thread acceptThread(acceptClientsLoop);
 
