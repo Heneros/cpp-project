@@ -7,7 +7,7 @@
             ],
             "defines": [],
             "compilerPath": "/usr/bin/g++",
-            "cStandard": "c17",
+            "cStandard": "c23",
             "cppStandard": "c++23",
             "intelliSenseMode": "linux-gcc-x64",
             "compileCommands": "${workspaceFolder}/build/compile_commands.json"
@@ -20,11 +20,12 @@
                 "${workspaceFolder}/.vscode/stubs",
                 "C:/msys64/usr/include/**",
                 "C:/msys64/usr/include/sys/**",
-                "C:/msys64/usr/include/asm/**",
+                "C:/msys64/usr/include/asm/**"
             ],
             "forcedInclude": [
                 "${workspaceFolder}/.vscode/stubs/posix_stubs.h"
             ],
+            "compilerPath": "C:/msys64/usr/bin/g++.exe",
             "cStandard": "gnu23",
             "cppStandard": "c++20",
             "intelliSenseMode": "windows-gcc-x64"

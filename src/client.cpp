@@ -17,6 +17,14 @@ Client::Client(int fileDescriptor)
     _sockfd.set(fileDescriptor);
 }
 
+Client::~Client()
+{
+    if (_isConnected)
+    {
+        close();
+    }
+}
+
 bool Client::operator==(const Client &other) const
 {
     if ((this->_sockfd.get() == other._sockfd.get()) &&
@@ -51,6 +59,11 @@ void Client::send(const char *msg, size_t msgSize)
         throw std::runtime_error(errorMsg);
     }
 }
+
+void Client::OnWrite(int sock_fd)
+{
+}
+
 void Client::OnRead(int sock_fd)
 {
     char receivedMessage[MAX_PACKET_SIZE] = {0};
@@ -71,9 +84,6 @@ void Client::OnRead(int sock_fd)
         publishEvent(ClientEvent::INCOMING_MSG, std::string(receivedMessage, numOfBytesReceived));
     }
 }
-
-
-
 
 void Client::publishEvent(ClientEvent clientEvent, const std::string &msg)
 {

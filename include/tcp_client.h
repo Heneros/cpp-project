@@ -22,7 +22,6 @@
 #include <memory>
 
 #include "client_observer.h"
-#include "pipe_ret_t.h"
 #include "file_descriptor.h"
 #include "pollable.h"
 #include "client_event.h"
@@ -38,28 +37,30 @@ private:
     socklen_t _addressLength;
 
     std::vector<client_observer_t> _subscibers;
-    std::jthread *_receiveTask = nullptr;
+
+    // std::jthread *_receiveTask = nullptr;
     std::mutex _subscribersMtx;
 
     // std::shared_ptr<int> actions;
     std::atomic<size_t> _actionsCount{0};
 
-    void initializeSocket();
+    // void initializeSocket();
     void startReceivingMessages();
     void setAddress(const std::string &address, int port);
     void publishServerMsg(std::shared_ptr<std::vector<char>> msg);
-    void publishServerDisconnected(const pipe_ret_t &ret);
+
+    void publishServerDisconnected(const std::string &reason);
     void receiveTask();
     void terminateReceiveThread();
 
 public:
+    TcpClient();
     TcpClient(int fd);
-    // TcpClient();
 
     ~TcpClient();
 
     std::expected<void, std::string> connectTo(const std::string &address, int port);
-    pipe_ret_t sendMsg(const char *msg, size_t size);
+    std::expected<void, std::string> sendMsg(const char *msg, size_t size);
 
     void subscribe(const client_observer_t &observer);
     bool isConnected() const { return _isConnected; }
@@ -70,5 +71,10 @@ public:
     }
 
     int Sock() const { return _sockfd.get(); };
-    pipe_ret_t close();
+    std::expected<void, std::string> close();
+
+protected:
+    void OnRead(int sock_fd) override;
+    void OnWrite(int sock_fd) override;
+    void OnClose(int sock_fd) override;
 };

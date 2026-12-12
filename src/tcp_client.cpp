@@ -1,3 +1,4 @@
+#include <fcntl.h>
 
 #include "../include/tcp_client.h"
 #include "../include/common.h"
@@ -14,7 +15,7 @@ TcpClient::~TcpClient()
     close();
 }
 
-pipe_ret_t TcpClient::connectTo(const std::string &address, int port)
+std::expected<void, std::string> TcpClient::connectTo(const std::string &address, int port)
 {
 
     struct addrinfo hints{},
@@ -28,28 +29,35 @@ pipe_ret_t TcpClient::connectTo(const std::string &address, int port)
 
     if (status != 0)
     {
-        return pipe_ret_t::failure("Failed to resolve address: " + std::string(gai_strerror(status)));
+        return std::unexpected("Failed to resolve address: " + std::string(gai_strerror(status)));
     }
 
     _sockfd.set(socket(res->ai_family, res->ai_socktype, res->ai_protocol));
     if (_sockfd.get() == -1)
     {
         freeaddrinfo(res);
-        return pipe_ret_t::failure("Failed to create socket: " + std::string(strerror(errno)));
+        return std::unexpected("Failed to create socket: " + std::string(strerror(errno)));
     }
 
     std::memcpy(&_server, res->ai_addr, res->ai_addrlen);
     _addressLength = res->ai_addrlen;
-
     freeaddrinfo(res);
+
+    int flags = fcntl(_sockfd.get(), F_GETFL, 0);
+    fcntl(_sockfd.get(), F_SETFL, flags | O_NONBLOCK);
 
     if (::connect(_sockfd.get(), (struct sockaddr *)&_server, _addressLength) == -1)
     {
-        return pipe_ret_t::failure("Failure to connect: " + std::string(strerror(errno)));
+        if (errno != EINPROGRESS)
+        {
+            return std::unexpected("Failure to connect: " + std::string(strerror(errno)));
+        }
     }
     _isConnected = true;
-    startReceivingMessages();
-    return pipe_ret_t::success();
+    // startReceivingMessages();
+
+    Epoll::GetInstance()->Join(_sockfd.get(), shared_from_this());
+    return {};
 }
 
 void TcpClient::setAddress(const std::string &address, int port)
@@ -71,87 +79,33 @@ void TcpClient::setAddress(const std::string &address, int port)
     freeaddrinfo(res);
 }
 
-void TcpClient::startReceivingMessages()
-{
-    _receiveTask = new std::jthread(&TcpClient::receiveTask, this);
-}
-
-pipe_ret_t TcpClient::sendMsg(const char *msg, size_t size)
+std::expected<void, std::string> TcpClient::sendMsg(const char *msg, size_t size)
 {
     const size_t numBytesSent = send(_sockfd.get(), msg, size, 0);
 
-    // std::shared_ptr<int> actions;
-
     if (numBytesSent < 0)
     {
-        return pipe_ret_t::failure(strerror(errno));
+        return std::unexpected(strerror(errno));
     }
     else if (numBytesSent < size)
     {
 
         char errorMsg[100];
         sprintf(errorMsg, "Only %lu bytes out of %lu was sent to client", numBytesSent, size);
-        return pipe_ret_t::failure(errorMsg);
+        return std::unexpected(errorMsg);
     }
     _actionsCount++;
-    return pipe_ret_t::success();
+    return {};
 }
 
-void TcpClient::publishServerDisconnected(const pipe_ret_t &ret)
+void TcpClient::publishServerDisconnected(const std::string &reason)
 {
     std::lock_guard<std::mutex> lock(_subscribersMtx);
     for (const auto &subscriber : _subscibers)
-    {
         if (subscriber.disconnectionHandler)
-        {
-            subscriber.disconnectionHandler(ret);
-        }
-    }
+            subscriber.disconnectionHandler(reason);
 }
 
-void TcpClient::receiveTask()
-{
-    while (_isConnected)
-    {
-        const fd_wait::Result waitResult = fd_wait::waitFor(_sockfd);
-        if (waitResult == fd_wait::Result::FAILURE)
-        {
-            throw std::runtime_error(strerror(errno));
-        }
-        else if (waitResult == fd_wait::Result::TIMEOUT)
-        {
-            continue;
-        }
-
-        char msg[MAX_PACKET_SIZE] = {0};
-
-        const size_t numOfBytesReceived = recv(_sockfd.get(), msg, MAX_PACKET_SIZE - 1, 0);
-        auto msg_ptr = std::make_shared<std::vector<char>>(msg, msg + numOfBytesReceived);
-        if (numOfBytesReceived < 1)
-        {
-            std::string errorMsg;
-            if (numOfBytesReceived == 0)
-            {
-                errorMsg = "Server closed connection";
-            }
-            else
-            {
-                errorMsg = strerror(errno);
-            }
-            _isConnected = false;
-            publishServerDisconnected(pipe_ret_t::failure(errorMsg));
-            return;
-        }
-        else
-        {
-            _actionsCount++;
-
-            std::cout << "[CLIENT] Action count: " << getActionsCount() << "\n";
-
-            publishServerMsg(msg_ptr);
-        }
-    }
-}
 void TcpClient::publishServerMsg(std::shared_ptr<std::vector<char>> msg)
 {
     std::lock_guard<std::mutex> lock(_subscribersMtx);
@@ -164,18 +118,32 @@ void TcpClient::publishServerMsg(std::shared_ptr<std::vector<char>> msg)
     }
 }
 
-void TcpClient::terminateReceiveThread()
+void TcpClient::OnRead(int sock_fd)
+
+{
+    char buffer[4096] = {0};
+
+    ssize_t n = recv(sock_fd, buffer, sizeof(buffer) - 1, 0);
+    if (n <= 0)
+    {
+        std::string reason = (n == 0) ? "Sever closed connection" : strerror(errno);
+        _isConnected = false;
+        publishServerDisconnected(reason);
+        Epoll::GetInstance()->Leave(sock_fd);
+        ::close(sock_fd);
+        return;
+    }
+    _actionsCount++;
+    std::cout << "[CLIENT] Action count: " << getActionsCount() << "\n";
+    auto msg_ptr = std::make_shared<std::vector<char>>(buffer, buffer + n);
+    publishServerMsg(msg_ptr);
+}
+
+void TcpClient::OnWrite(int sock_fd) {}
+void TcpClient::OnClose(int sock_fd)
 {
     _isConnected = false;
-
-    if (_receiveTask)
-    {
-        ::shutdown(_sockfd.get(), SHUT_RDWR);
-        _receiveTask->join();
-        ;
-        delete _receiveTask;
-        _receiveTask = nullptr;
-    }
+    ::close(sock_fd);
 }
 
 void TcpClient::subscribe(const client_observer_t &observer)
@@ -184,20 +152,23 @@ void TcpClient::subscribe(const client_observer_t &observer)
     _subscibers.push_back(observer);
 }
 
-pipe_ret_t TcpClient::close()
+std::expected<void, std::string> TcpClient::close()
 {
     if (_isClosed)
     {
-        return pipe_ret_t::failure("client is already closed");
+        return std::unexpected("client is already closed");
     }
 
-    terminateReceiveThread();
+    // terminateReceiveThread();
 
-    const bool closeFailed = (::close(_sockfd.get()) == -1);
-    if (closeFailed)
+    // const bool closeFailed = (::close(_sockfd.get()) == -1);
+    if (_isConnected)
     {
-        return pipe_ret_t::failure(strerror(errno));
+        Epoll::GetInstance()->Leave(_sockfd.get());
+        ::close(_sockfd.get());
+        _isConnected = false;
+        // return std::unexpected(strerror(errno));
     }
     _isClosed = true;
-    return pipe_ret_t::success();
+    return {};
 }

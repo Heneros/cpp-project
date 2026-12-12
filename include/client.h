@@ -10,6 +10,7 @@
 #include "client_event.h"
 #include "file_descriptor.h"
 #include "pollable.h"
+#include "../include/epoll.h"
 
 class Client : public ReadWritable
 {

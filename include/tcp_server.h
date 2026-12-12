@@ -5,11 +5,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include <sys/types.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <arpa/inet.h>
-
 #include <thread>
 #include <functional>
 #include <cstring>
@@ -19,13 +14,22 @@
 #include <optional>
 #include <expected>
 
+#include <memory>
+#include <sys/select.h>
+#include <fcntl.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <unistd.h>
+
 #include "server_observer.h"
 #include "client.h"
 #include "file_descriptor.h"
 #include "pipe_ret_t.h"
 #include "pollable.h"
 
-class TcpServer : public Acceptable
+class TcpServer : public Acceptable, public std::enable_shared_from_this<TcpServer>
 {
 private:
     FileDescriptor _sockfd;
@@ -53,7 +57,7 @@ private:
     void removeDeadClients();
     void terminateDeadClientsRemover();
 
-    std::expected<void, std::string> sendToClient(const Client &client, const char *msg, size_t size);
+    std::expected<void, std::string> sendToClient(Client &client, const char *msg, size_t size);
     std::optional<std::shared_ptr<Client>> findClientByIp(const std::string &clientIP);
 
 public:
@@ -65,7 +69,7 @@ public:
     void initializeSocket();
     void bindAddress(int port);
     void listenToClients(int maxNumOfClients);
-    std::string acceptClient(uint timeout);
+    std::string acceptClient(std::uint32_t timeout);
 
     void subscribe(const server_observer_t &observer);
 

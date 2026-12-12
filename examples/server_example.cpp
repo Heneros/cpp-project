@@ -2,6 +2,7 @@
 #ifdef SERVER_EXAMPLE
 
 #include <iostream>
+#include "../include/epoll.h"
 #include "../include/tcp_server.h"
 
 using namespace std;
@@ -39,45 +40,44 @@ void onClientDisconnected(const std::string &ip, const std::string &msg)
     printMenu();
 }
 
+// void acceptClientsLoop()
+// {
+//     while (keepRunning.load())
+//     {
+//         try
+//         {
+//             std::string clientIP = server.acceptClient(1000);
+//             if (!clientIP.empty())
+//                 std::cout << "\n[SERVER] New client accepted: " << clientIP << "\n";
+//             server.printClients();
+//             printMenu();
+//         }
+//         catch (const std::runtime_error &error)
+//         {
+//             std::string err = error.what();
+//             if (err.find("Timeout") == std::string::npos)
+//             {
+//                 std::cout << "[SERVER] Accepting client failed: " << err << "\n";
+//             }
+//         }
+//     }
+// }
 
-void acceptClientsLoop()
-{
-    while (keepRunning.load())
-    {
-        try
-        {
-            std::string clientIP = server.acceptClient(1000);
-            if (!clientIP.empty())
-                std::cout << "\n[SERVER] New client accepted: " << clientIP << "\n";
-            server.printClients();
-            printMenu();
-        }
-        catch (const std::runtime_error &error)
-        {
-            std::string err = error.what();
-            if (err.find("Timeout") == std::string::npos)
-            {
-                std::cout << "[SERVER] Accepting client failed: " << err << "\n";
-            }
-        }
-    }
-}
-
-void acceptClient()
-{
-    try
-    {
-        std::cout << "waiting for incoming client...\n";
-        std::string clientIP = server.acceptClient(0);
-        std::cout << "accepted new client with IP: " << clientIP << "\n"
-                  << "== updated list of accepted clients ==" << "\n";
-        server.printClients();
-    }
-    catch (const std::runtime_error &error)
-    {
-        std::cout << "Accepting client failed: " << error.what() << "\n";
-    }
-}
+// void acceptClient()
+// {
+//     try
+//     {
+//         std::cout << "waiting for incoming client...\n";
+//         std::string clientIP = server.acceptClient(0);
+//         std::cout << "accepted new client with IP: " << clientIP << "\n"
+//                   << "== updated list of accepted clients ==" << "\n";
+//         server.printClients();
+//     }
+//     catch (const std::runtime_error &error)
+//     {
+//         std::cout << "Accepting client failed: " << error.what() << "\n";
+//     }
+// }
 
 int getMenuSelection()
 {
@@ -174,7 +174,7 @@ bool handleMenuSelection(int selection)
 int main()
 {
 
-     auto startRet = server.start(65123, 10);
+    auto startRet = server.start(65123, 10);
     if (!startRet.has_value())
     {
         std::cout << "Error loading server: " << startRet.error() << "\n";
@@ -187,10 +187,10 @@ int main()
     observer1.wantedIP = "";
     server.subscribe(observer1);
 
-        std::cout << "Starting Epoll event loop...\n";
-    Epoll::GetInstance()->Wait(); 
+    std::cout << "Starting Epoll event loop...\n";
+    Epoll::GetInstance()->Wait();
 
-    std::thread acceptThread(acceptClientsLoop);
+    // std::thread acceptThread(acceptClientsLoop);
 
     bool shouldTerminate = false;
     while (!shouldTerminate)
@@ -202,10 +202,10 @@ int main()
             shouldTerminate = handleMenuSelection(selection);
         }
     }
-    if (acceptThread.joinable())
-    {
-        acceptThread.join();
-    }
+    // if (acceptThread.joinable())
+    // {
+    //     acceptThread.join();
+    // }
     std::cout << "Server stopped \n";
     return 0;
 }

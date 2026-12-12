@@ -4,6 +4,8 @@
 #include <algorithm>
 
 #include <netdb.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
 
 #include "../include/client.h"
 #include "../include/tcp_server.h"
@@ -125,12 +127,15 @@ void TcpServer::listenToClients(int maxNumOfClients)
 
 std::expected<void, std::string> TcpServer::start(int port, int maxNumOfClients)
 {
-
     try
     {
-        // initializeSocket();
         bindAddress(port);
         listenToClients(maxNumOfClients);
+
+        int flags = ::fcntl(_sockfd.get(), F_GETFL, 0);
+        ::fcntl(_sockfd.get(), F_SETFL, flags | O_NONBLOCK);
+
+        Epoll::GetInstance()->Join(_sockfd.get(), shared_from_this());
     }
     catch (const std::runtime_error &error)
     {
@@ -319,20 +324,6 @@ std::expected<void, std::string> TcpServer::sendToAllClients(const char *msg, si
     return {};
 }
 
-std::expected<void, std::string> sendToClient(Client &client, const char *msg, size_t size)
-
-{
-    try
-    {
-        client.send(msg, size);
-    }
-    catch (const std::runtime_error &error)
-    {
-        return std::unexpected(error.what());
-    }
-    return {};
-}
-
 std::optional<std::shared_ptr<Client>> TcpServer::findClientByIp(const std::string &clientIP)
 {
     for (const auto &[fd, client] : _clients)
@@ -358,4 +349,17 @@ std::expected<void, std::string> TcpServer::sendToClient(const std::string &clie
         client_to_send = client.value();
     }
     return sendToClient(*client_to_send, msg, size);
+}
+
+std::expected<void, std::string> TcpServer::sendToClient(Client &client, const char *msg, size_t size)
+{
+    try
+    {
+        client.send(msg, size);
+    }
+    catch (const std::runtime_error &error)
+    {
+        return std::unexpected(error.what());
+    }
+    return {};
 }
