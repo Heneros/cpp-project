@@ -1,0 +1,13 @@
+build/ 
+CMakeCache.txt
+*.cmake
+Makefile
+
+build/
+build*/
+.git/
+.vscode/
+*.o
+*.a
+*.so
+cmake-build-*/

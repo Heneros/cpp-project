@@ -1,11 +1,14 @@
 #ifdef CLIENT_EXAMPLE
 
-#include "../include/tcp_client.h"
-#include "../include/epoll.h"
 #include <csignal>
+#include <memory>
+
 #include <fcntl.h>
 
-TcpClient client;
+#include "../include/tcp_client.h"
+#include "../include/epoll.h"
+
+std::shared_ptr<TcpClient> client;
 
 void onDisconnection(const std::string &reason)
 {
@@ -52,7 +55,7 @@ int handleMenuSelection(int selection)
     {
         std::cout << "enter message to send:\n";
         std::cout << "Total actions made by client: "
-                  << client.getActionsCount() << "\n";
+                  << client->getActionsCount() << "\n";
         std::string message;
         ///  std::cin >> message;
         std::getline(std::cin, message);
@@ -61,14 +64,14 @@ int handleMenuSelection(int selection)
             std::cout << "Message is empty, nothing to send.\n";
             break;
         }
-        auto sendRet = client.sendMsg(message.c_str(), message.size());
+        auto sendRet = client->sendMsg(message.c_str(), message.size());
         if (!sendRet.has_value())
             std::cout << "Send error: " << sendRet.error() << "\n";
         break;
     }
     case 2:
     { // close client
-        auto closeResult = client.close();
+        auto closeResult = client->close();
         if (!closeResult.has_value())
         {
             std::cout << "closing client failed: " << closeResult.error() << "\n";
@@ -88,13 +91,14 @@ int handleMenuSelection(int selection)
 
 int main()
 {
+    client = std::make_shared<TcpClient>();
     // signal(SIGINT, sig_exit);
     client_observer_t observer;
     observer.incomingPacketHandler = onIncomingMsg;
     observer.disconnectionHandler = onDisconnection;
-    client.subscribe(observer);
+    client->subscribe(observer);
 
-    auto connectRet = client.connectTo("127.0.0.1", 65123);
+    auto connectRet = client->connectTo("127.0.0.1", 65124);
     if (!connectRet.has_value())
     {
         std::cout << "Failed to connect: " << connectRet.error() << "\n";
@@ -117,7 +121,7 @@ int main()
         {
             std::string msg;
             std::getline(std::cin, msg);
-            auto sendRet = client.sendMsg(msg.c_str(), msg.size());
+            auto sendRet = client->sendMsg(msg.c_str(), msg.size());
             if (!sendRet.has_value())
                 std::cout << "Send error: " << sendRet.error() << "\n";
         }

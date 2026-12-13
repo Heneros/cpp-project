@@ -82,6 +82,7 @@ void TcpServer::bindAddress(int port)
 
     if (status != 0)
     {
+        perror("bind failed");
         throw std::runtime_error(std::string("getaddrinfo failed: ") + gai_strerror(status));
     }
 
@@ -110,6 +111,7 @@ void TcpServer::bindAddress(int port)
 
     if (sockfd == -1)
     {
+        perror("sockfd bind failed");
         throw std::runtime_error("bind failed on all available addresses");
     }
 }

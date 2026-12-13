@@ -8,7 +8,6 @@ RUN apk add --no-cache \
     linux-headers \
     libstdc++ \
     openssl-dev \
-    spdlog-dev \
     git \
     gdb \
     valgrind \
@@ -16,15 +15,14 @@ RUN apk add --no-cache \
     vim \
     bash \
     netcat-openbsd \
-    libspdlog-dev \
-    libfmt-dev \
     curl \
     wget
 
 WORKDIR /workspace
 COPY . .
 
-RUN chmod +x build.sh 
+# RUN chmod +x build.sh 
+RUN chmod +x build.sh && ./build.sh
 
 EXPOSE 65123
 

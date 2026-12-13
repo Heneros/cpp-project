@@ -1,7 +1,8 @@
 #pragma once
-
+#include <memory>
 #include <string>
 #include <functional>
+
 // #include "pipe_ret_t.h"
 
 struct client_observer_t

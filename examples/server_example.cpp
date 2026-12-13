@@ -2,12 +2,14 @@
 #ifdef SERVER_EXAMPLE
 
 #include <iostream>
+#include <memory>
+
 #include "../include/epoll.h"
 #include "../include/tcp_server.h"
 
 using namespace std;
 
-TcpServer server;
+std::shared_ptr<TcpServer> server;
 
 server_observer_t observer1, observer2;
 std::atomic<bool> keepRunning{true};
@@ -39,45 +41,6 @@ void onClientDisconnected(const std::string &ip, const std::string &msg)
     std::cout << "Client: " << ip << " disconnected. Reason: " << msg << "\n";
     printMenu();
 }
-
-// void acceptClientsLoop()
-// {
-//     while (keepRunning.load())
-//     {
-//         try
-//         {
-//             std::string clientIP = server.acceptClient(1000);
-//             if (!clientIP.empty())
-//                 std::cout << "\n[SERVER] New client accepted: " << clientIP << "\n";
-//             server.printClients();
-//             printMenu();
-//         }
-//         catch (const std::runtime_error &error)
-//         {
-//             std::string err = error.what();
-//             if (err.find("Timeout") == std::string::npos)
-//             {
-//                 std::cout << "[SERVER] Accepting client failed: " << err << "\n";
-//             }
-//         }
-//     }
-// }
-
-// void acceptClient()
-// {
-//     try
-//     {
-//         std::cout << "waiting for incoming client...\n";
-//         std::string clientIP = server.acceptClient(0);
-//         std::cout << "accepted new client with IP: " << clientIP << "\n"
-//                   << "== updated list of accepted clients ==" << "\n";
-//         server.printClients();
-//     }
-//     catch (const std::runtime_error &error)
-//     {
-//         std::cout << "Accepting client failed: " << error.what() << "\n";
-//     }
-// }
 
 int getMenuSelection()
 {
@@ -119,7 +82,7 @@ bool handleMenuSelection(int selection)
         }
         cout << msg;
 
-        auto sendingResult = server.sendToAllClients(msg.c_str(), msg.size());
+        auto sendingResult = server->sendToAllClients(msg.c_str(), msg.size());
         if (sendingResult.has_value())
         {
             std::cout << "sent message to all clients successfully\n";
@@ -132,7 +95,7 @@ bool handleMenuSelection(int selection)
     }
     case 2:
     {
-        server.printClients();
+        server->printClients();
         break;
     }
     case 3:
@@ -144,7 +107,7 @@ bool handleMenuSelection(int selection)
         std::string message;
         std::getline(std::cin, message);
 
-        const auto result = server.sendToClient(clientIP, message.c_str(), message.size());
+        const auto result = server->sendToClient(clientIP, message.c_str(), message.size());
         if (!result.has_value())
         {
             std::cout << "sending failed: " << result.error() << "\n";
@@ -160,7 +123,7 @@ bool handleMenuSelection(int selection)
     {
         std::cout << "Closing server";
         keepRunning.store(false);
-        server.close();
+        server->close();
         return true;
     }
     default:
@@ -173,19 +136,20 @@ bool handleMenuSelection(int selection)
 
 int main()
 {
+    server = std::make_shared<TcpServer>();
 
-    auto startRet = server.start(65123, 10);
+    auto startRet = server->start(65124, 10);
     if (!startRet.has_value())
     {
         std::cout << "Error loading server: " << startRet.error() << "\n";
         return EXIT_FAILURE;
     }
-    std::cout << "Server setup succeeded on port 65123\n";
+    std::cout << "Server setup succeeded on port 65124\n";
 
     observer1.incomingPacketHandler = onIncomingMsg1;
     observer1.disconnectionHandler = onClientDisconnected;
     observer1.wantedIP = "";
-    server.subscribe(observer1);
+    server->subscribe(observer1);
 
     std::cout << "Starting Epoll event loop...\n";
     Epoll::GetInstance()->Wait();

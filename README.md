@@ -7,7 +7,7 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 
 
 ###  Planned for Future
-
+- **С++26**  — С++ new features from 26 version to project
 - **AES message decryption** — End-to-end encryption for message payloads
 - **Message logging system** — Comprehensive logging for monitoring and debugging
 - **Google Test integration** — Unit and integration test suite
