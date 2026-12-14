@@ -1,5 +1,9 @@
-cmake_minimum_required(VERSION 3.8.1)
+
+
+cmake_minimum_required(VERSION 3.24)
 project(cpp_tcp)
+
+
 
 find_package(Threads)
 
@@ -8,10 +12,10 @@ find_package(fmt REQUIRED)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-std=c++23")
+
+include(FetchContent)
 
 add_library(${PROJECT_NAME}
 src/tcp_server.cpp
@@ -28,26 +32,42 @@ option(SERVER_EXAMPLE "Build SERVER" ON)
 option(SAMPLE "Enable the sample feature for demonstration purposes" ON)
 option(CLIENT_EXAMPLE "Build Client" ON)
 
+target_compile_definitions(tcp_server PRIVATE SERVER_EXAMPLE)
+target_compile_definitions(tcp_client PRIVATE CLIENT_EXAMPLE)
+
+
+FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+           DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+add_subdirectory(tests)
+
 
 if(SERVER_EXAMPLE)
         add_definitions(
                 -DSERVER_EXAMPLE
         )
-
         add_executable(tcp_server examples/server_example.cpp)
-
-
-  
         target_link_libraries(tcp_server ${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
 if(SAMPLE)
-        file(GLOB_RECURSE mains CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/examples/*.cpp)
-        foreach(mainfile IN LISTS mains)
-                get_filename_component(mainname ${mainfile} NAME_WE)
-                add_executable(${mainname} ${mainfile})
-                 target_link_libraries(${mainname} PRIVATE ${PROJECT_NAME})
-              endforeach(mainfile IN LISTS mains)
+
+foreach(mainfile IN LISTS mains)
+    get_filename_component(mainname ${mainfile} NAME_WE)
+    if(NOT mainname STREQUAL "server_example" AND NOT mainname STREQUAL "client_example")
+        add_executable(${mainname} ${mainfile})
+        target_link_libraries(${mainname} PRIVATE ${PROJECT_NAME})
+    endif()
+endforeach()
+
 endif()
 
 if(CLIENT_EXAMPLE)
@@ -56,4 +76,13 @@ if(CLIENT_EXAMPLE)
     )
     add_executable(tcp_client examples/client_example.cpp)
     target_link_libraries (tcp_client ${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
+endif()
+
+if(SAMPLE)
+ file(GLOB_RECURSE mains CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/examples/*.cpp)
+     foreach(mainfile IN LISTS mains)
+ add_executable(${mainname} ${mainfile})
+            target_link_libraries(${mainname} PRIVATE ${PROJECT_NAME})
+             endif()
+        endforeach()
 endif()

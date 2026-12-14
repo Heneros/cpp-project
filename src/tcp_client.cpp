@@ -148,7 +148,7 @@ void TcpClient::OnClose(int sock_fd)
 
 void TcpClient::subscribe(const client_observer_t &observer)
 {
-    std::lock_guard<std::mutex> lock(_subscribersMtx);
+    // std::lock_guard<std::mutex> lock(_subscribersMtx);
     _subscibers.push_back(observer);
 }
 

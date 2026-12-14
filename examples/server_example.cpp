@@ -151,8 +151,11 @@ int main()
     observer1.wantedIP = "";
     server->subscribe(observer1);
 
+    std::thread epollThread([]()
+                            { Epoll::GetInstance()->Wait(); });
+
     std::cout << "Starting Epoll event loop...\n";
-    Epoll::GetInstance()->Wait();
+    // Epoll::GetInstance()->Wait();
 
     // std::thread acceptThread(acceptClientsLoop);
 
@@ -170,7 +173,13 @@ int main()
     // {
     //     acceptThread.join();
     // }
-    std::cout << "Server stopped \n";
+
+    Epoll::GetInstance()->Terminate();
+    if (epollThread.joinable())
+        epollThread.join();
+
+    std::cout
+        << "Server stopped \n";
     return 0;
 }
 
