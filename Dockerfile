@@ -8,6 +8,7 @@ RUN apk add --no-cache \
     linux-headers \
     libstdc++ \
     openssl-dev \
+    gtest-dev \
     git \
     gdb \
     valgrind \

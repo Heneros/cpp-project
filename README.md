@@ -18,7 +18,7 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 - **Directory traversal protection** — Security measures to prevent path traversal attacks
 - **Browser-accessible static pages** — Serve HTML, CSS, JavaScript, images, and other static content
 - **OpenSSL integration** — TLS/SSL support for secure encrypted connections
-
+- **Python** - Implement debug and analyze logs, automatization 
 
 
 

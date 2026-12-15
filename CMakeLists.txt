@@ -32,9 +32,6 @@ option(SERVER_EXAMPLE "Build SERVER" ON)
 option(SAMPLE "Enable the sample feature for demonstration purposes" ON)
 option(CLIENT_EXAMPLE "Build Client" ON)
 
-target_compile_definitions(tcp_server PRIVATE SERVER_EXAMPLE)
-target_compile_definitions(tcp_client PRIVATE CLIENT_EXAMPLE)
-
 
 FetchContent_Declare(
         googletest
@@ -49,40 +46,34 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 add_subdirectory(tests)
 
+option(SERVER_EXAMPLE "Build SERVER" ON)
+option(CLIENT_EXAMPLE "Build Client" ON)
+option(SAMPLE "Build other examples" ON)
 
 if(SERVER_EXAMPLE)
-        add_definitions(
-                -DSERVER_EXAMPLE
-        )
         add_executable(tcp_server examples/server_example.cpp)
-        target_link_libraries(tcp_server ${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
+        target_compile_definitions(tcp_server PRIVATE SERVER_EXAMPLE) 
+         target_link_libraries(tcp_server PRIVATE ${PROJECT_NAME}) 
 endif()
 
-if(SAMPLE)
 
-foreach(mainfile IN LISTS mains)
-    get_filename_component(mainname ${mainfile} NAME_WE)
-    if(NOT mainname STREQUAL "server_example" AND NOT mainname STREQUAL "client_example")
-        add_executable(${mainname} ${mainfile})
-        target_link_libraries(${mainname} PRIVATE ${PROJECT_NAME})
-    endif()
-endforeach()
-
-endif()
 
 if(CLIENT_EXAMPLE)
     add_definitions(
             -DCLIENT_EXAMPLE
     )
     add_executable(tcp_client examples/client_example.cpp)
+    target_compile_definitions(tcp_client PRIVATE CLIENT_EXAMPLE)
     target_link_libraries (tcp_client ${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
 if(SAMPLE)
  file(GLOB_RECURSE mains CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/examples/*.cpp)
      foreach(mainfile IN LISTS mains)
- add_executable(${mainname} ${mainfile})
+     get_filename_component(mainname ${mainfile} NAME_WE)
+     if(NOT mainname STREQUAL "server_example" AND NOT mainname STREQUAL "client_example" )
+            add_executable(${mainname} ${mainfile})
             target_link_libraries(${mainname} PRIVATE ${PROJECT_NAME})
-             endif()
+                 endif()
         endforeach()
 endif()
