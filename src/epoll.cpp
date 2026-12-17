@@ -14,7 +14,7 @@
 #include <sys/eventfd.h>
 
 #include "../include/epoll.h"
-
+#include "../include/log.h"
 std::shared_ptr<Epoll> Epoll::GetInstance()
 {
     static std::shared_ptr<Epoll> single = std::make_shared<Epoll>();
@@ -28,6 +28,7 @@ Epoll::Epoll(int maxEvents) : maxevents_(maxEvents), loop_flag_(false)
     {
         std::stringstream errinfo;
         errinfo << "epoll create1" << strerror(errno);
+        LOG_ERROR("epoll_create1 failed: %s", std::strerror(errno));
         throw std::runtime_error(errinfo.str());
     }
     efd_ = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
@@ -36,6 +37,7 @@ Epoll::Epoll(int maxEvents) : maxevents_(maxEvents), loop_flag_(false)
     {
         std::stringstream errinfo;
         errinfo << "Failed to create evenfd" << strerror(errno);
+        LOG_ERROR("eventfd failed: %s", std::strerror(errno));
         throw std::runtime_error(errinfo.str());
     }
 
@@ -45,16 +47,19 @@ Epoll::Epoll(int maxEvents) : maxevents_(maxEvents), loop_flag_(false)
 
     if (epoll_ctl(epollfd_, EPOLL_CTL_ADD, efd_, &ev) == -1)
     {
-        std::stringstream errinfo;
-        errinfo << "Failed to add eventfd to epoll:" << strerror(errno);
-        throw std::runtime_error(errinfo.str());
+        const int err = errno;
+        LOG_ERROR("epoll_ctl ADD eventfd=%d failed: %s", efd_, std::strerror(err));
+        throw std::runtime_error(std::string("epoll_ctl: ") + std::strerror(err));
     }
+    // logging::Scope ctx(epollfd_);
 
-    printf("Debug:{}%d\n", epollfd_);
+    // printf("Debug:{}%d\n", epollfd_);
+    LOG_DEBUG("epoll created epollfd=%d eventfd=%d", epollfd_, efd_);
 }
 
 Epoll::~Epoll()
 {
+    LOG_DEBUG("epoll destroyed epollfd=%d eventfd=%d", epollfd_, efd_);
     ::close(efd_);
     ::close(epollfd_);
     printf("~Epoll:{}%d\n", epollfd_);

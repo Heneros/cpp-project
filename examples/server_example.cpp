@@ -6,6 +6,7 @@
 
 #include "../include/epoll.h"
 #include "../include/tcp_server.h"
+#include "../include/log.h"
 
 using namespace std;
 
@@ -136,6 +137,7 @@ bool handleMenuSelection(int selection)
 
 int main()
 {
+    logging::init_from_env();
     server = std::make_shared<TcpServer>();
 
     auto startRet = server->start(65124, 10);

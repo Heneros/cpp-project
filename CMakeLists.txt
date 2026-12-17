@@ -50,6 +50,12 @@ option(SERVER_EXAMPLE "Build SERVER" ON)
 option(CLIENT_EXAMPLE "Build Client" ON)
 option(SAMPLE "Build other examples" ON)
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE 
+    $<$<CONFIG:Debug>:LOG_COMPILE_LEVEL=0>   
+    $<$<CONFIG:Release>:LOG_COMPILE_LEVEL=2> 
+)
+
+
 if(SERVER_EXAMPLE)
         add_executable(tcp_server examples/server_example.cpp)
         target_compile_definitions(tcp_server PRIVATE SERVER_EXAMPLE) 
