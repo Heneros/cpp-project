@@ -138,6 +138,8 @@ bool handleMenuSelection(int selection)
 int main()
 {
     logging::init_from_env();
+    LOG_INFO("server starting");
+
     server = std::make_shared<TcpServer>();
 
     auto startRet = server->start(65124, 10);
