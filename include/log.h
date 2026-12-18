@@ -1,4 +1,5 @@
 #pragma once
+#include <strings.h>
 
 #include <cstdarg>
 #include <cstdio>
@@ -18,6 +19,11 @@
 
 namespace logging
 {
+    inline FILE *&sink();
+    inline std::mutex &sink_mutex();
+    inline void close_file();
+    inline bool open_file(const char *path);
+
     enum class Level : int
     {
         Trace = 0,
@@ -49,25 +55,68 @@ namespace logging
         static FILE *f = stderr;
         return f;
     }
+    inline bool open_file(const char *path)
+    {
+        FILE *f = std::fopen(path, "a");
+        if (!f)
+            return false;
 
+        std::setvbuf(f, nullptr, _IOLBF, 0);
+        {
+            std::lock_guard<std::mutex> lk(sink_mutex());
+            if (sink() != stderr && sink() != stdout)
+            {
+                std::fflush(sink());
+                std::fclose(sink());
+            }
+            sink() = f;
+        }
+
+        static bool registered = false;
+
+        if (!registered)
+        {
+            std::atexit([]
+                        { close_file(); });
+            registered = true;
+        }
+        return true;
+    }
+    inline void close_file()
+    {
+        std::lock_guard<std::mutex> lk(sink_mutex());
+        if (sink() != stderr && sink() != stdout)
+        {
+            std::fflush(sink());
+            std::fclose(sink());
+        }
+        sink() = stderr;
+    }
     inline void init_from_env()
     {
         const char *s = std::getenv("LOG_LEVEL");
-        if (!s)
-            return;
+        if (s)
+        {
+            if (!strcasecmp(s, "trace"))
+                set_level(Level::Trace);
+            else if (!strcasecmp(s, "debug"))
+                set_level(Level::Debug);
+            else if (!strcasecmp(s, "info"))
+                set_level(Level::Info);
+            else if (!strcasecmp(s, "warn"))
+                set_level(Level::Warn);
+            else if (!strcasecmp(s, "error"))
+                set_level(Level::Error);
+        }
 
-        if (!strcasecmp(s, "trace"))
-            set_level(Level::Trace);
-        else if (!strcasecmp(s, "debug"))
-            set_level(Level::Debug);
-        else if (!strcasecmp(s, "info"))
-            set_level(Level::Info);
-        else if (!strcasecmp(s, "warn"))
-            set_level(Level::Warn);
-        else if (!strcasecmp(s, "error"))
-            set_level(Level::Error);
-        else if (!strcasecmp(s, "off"))
-            set_level(Level::Off);
+        const char *path = std::getenv("LOG_FILE");
+
+        if (path && *path)
+        {
+            if (!open_file(path))
+                std::fprintf(sink(), "cannot open log file '%s': %s\n",
+                             path, std::strerror(errno));
+        }
     }
 
     inline const char *to_string(Level lvl)
@@ -114,44 +163,6 @@ namespace logging
     {
         static std::mutex m;
         return m;
-    }
-    inline void close_file()
-    {
-        std::lock_guard<std::mutex> lk(sink_mutex());
-        if (sink() != stderr && sink() != stdout)
-        {
-            std::fflush(sink());
-            std::fclose(sink());
-        }
-        sink() = stderr;
-    }
-
-    inline bool open_file(const char *path)
-    {
-        FILE *f = std::fopen(path, "a");
-        if (!f)
-            return false;
-
-        std::setvbuf(f, nullptr, _IOLBF, 0);
-        {
-            std::lock_guard<std::mutex> lk(sink_mutex());
-            if (sink() != stderr && sink() != stdout)
-            {
-                std::fflush(sink());
-                std::fclose(sink());
-            }
-            sink() = f;
-        }
-
-        static bool registered = false;
-
-        if (!registered)
-        {
-            std::atexit([]
-                        { close_file(); });
-            registered = true;
-        }
-        return true;
     }
 
     class Scope
@@ -214,7 +225,7 @@ namespace logging
         std::strftime(stamp, sizeof(stamp), "%H:%M:%S", &tm);
         std::lock_guard<std::mutex> lk(sink_mutex());
 
-        std::fprintf(stderr, "%s.%03ld [%-5s] [t%ld] [fd=%d peer=%s] %s:%d: %s\n",
+        std::fprintf(sink(), "%s.%03ld [%-5s] [t%ld] [fd=%d peer=%s] %s:%d: %s\n",
                      stamp, ts.tv_nsec / 1000000,
                      to_string(lvl), tid(), fd, peer, file, line, msg);
         if (lvl >= Level::Warn)

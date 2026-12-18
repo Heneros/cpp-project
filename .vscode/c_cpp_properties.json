@@ -18,12 +18,15 @@
                 "${workspaceFolder}/**",
                 "C:/msys64/usr/include/**",
                 "${workspaceFolder}/.vscode/stubs",
-                "C:/msys64/usr/include/**",
                 "C:/msys64/usr/include/sys/**",
                 "C:/msys64/usr/include/asm/**"
             ],
             "forcedInclude": [
                 "${workspaceFolder}/.vscode/stubs/posix_stubs.h"
+            ],
+            "defines": [
+                "_GNU_SOURCE",
+                "_POSIX_C_SOURCE=200809L"
             ],
             "compilerPath": "C:/msys64/usr/bin/g++.exe",
             "cStandard": "gnu23",

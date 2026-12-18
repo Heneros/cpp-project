@@ -1,0 +1,2 @@
+15:54:42.195 [INFO ] [t27731] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/examples/server_example.cpp:141: server starting
+15:54:42.196 [DEBUG] [t27731] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/epoll.cpp:59: epoll created epollfd=5 eventfd=6

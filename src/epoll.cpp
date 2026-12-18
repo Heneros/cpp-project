@@ -15,6 +15,8 @@
 
 #include "../include/epoll.h"
 #include "../include/log.h"
+
+
 std::shared_ptr<Epoll> Epoll::GetInstance()
 {
     static std::shared_ptr<Epoll> single = std::make_shared<Epoll>();

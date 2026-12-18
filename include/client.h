@@ -45,9 +45,9 @@ public:
     void send(const char *msg, size_t msgSize);
     void close();
     void print() const;
-
-protected:
     void OnRead(int sock_fd) override;
     void OnWrite(int sock_fd) override;
     void OnClose(int sock_fd) override;
+
+protected:
 };
