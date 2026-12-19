@@ -20,12 +20,11 @@ public:
     Stream(Type type) : type_(type) {};
 
     void Enqueue(std::vector<Byte> data);
+    int PktsEnqueued(void);
 
 protected:
     virtual void OnRecv(std::vector<Byte> data) = 0;
     void SetBytesNeeded(std::size_t bytes_needed);
-
-    int PktsEnqueued(void);
 
     void OnClose(int sock_fd) override { (void)sock_fd; };
     void OnWrite(int sock_fd) override;

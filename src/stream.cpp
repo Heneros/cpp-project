@@ -176,7 +176,6 @@ void Stream::recvFramed(int sock_fd)
 
     if (!recv_data.empty())
     {
-        // invoke callback outside the lock
         OnRecv(std::move(recv_data));
     }
 }
