@@ -11,3 +11,6 @@ build*/
 *.a
 *.so
 cmake-build-*/
+*.key
+fd.key
+fdd.key

@@ -48,6 +48,7 @@ namespace
         void OnRecv(std::vector<Byte> data) override
         {
             last_received.insert(last_received.end(), data.begin(), data.end());
+            frames.push_back(std::move(data));
         }
     };
 
@@ -160,6 +161,7 @@ TEST(StreamFramed, ReceivesExactFrame)
     close(fds[0]);
     close(fds[1]);
 }
+
 TEST_F(StreamTest, UnframedDeliversWhateverArrives)
 {
     TestStream s(Stream::Type::Unframed);
@@ -171,6 +173,7 @@ TEST_F(StreamTest, UnframedDeliversWhateverArrives)
     ASSERT_EQ(1u, s.frames.size());
     EXPECT_EQ("hello", ToString(s.frames[0]));
 }
+
 // TEST_F(StreamTest, UnframedWithoutBufferReceivesNothing)
 // {
 //     TestStream s(Stream::Type::Unframed);

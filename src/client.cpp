@@ -11,10 +11,12 @@
 #include "../include/client.h"
 #include "../include/common.h"
 #include "../include/client.h"
+#include "../include/log.h"
 
-Client::Client(int fileDescriptor)
+Client::Client(int fileDescriptor) : _ssl(nullptr), _tlsReady(false)
 {
     _sockfd.set(fileDescriptor);
+    LOG_INFO("Client created, fd=%d", _sockfd.get());
 }
 
 Client::~Client()
@@ -35,49 +37,101 @@ bool Client::operator==(const Client &other) const
     return false;
 }
 
-
 void Client::send(const char *msg, size_t msgSize)
 {
 
-    ssize_t numBytesSent = ::send(_sockfd.get(), msg, msgSize, MSG_NOSIGNAL);
+    // ssize_t numBytesSent = ::send(_sockfd.get(), msg, msgSize, MSG_NOSIGNAL);
 
-    ;
+    size_t numBytesSent = _ssl ? SSL_write(_ssl, msg, static_cast<int>(msgSize)) : ::send(_sockfd.get(), msg, msgSize, MSG_NOSIGNAL);
     if (numBytesSent < 0)
-    {
-        throw std::runtime_error(strerror(errno));
-    }
+        if (numBytesSent < 0)
+        {
+            if (_ssl)
+            {
+                int e = SSL_get_error(_ssl, numBytesSent);
+                if (e == SSL_ERROR_WANT_WRITE || e == SSL_ERROR_WANT_READ)
+                {
+
+                    errno = EAGAIN;
+                }
+            }
+            throw std::runtime_error(std::string("send failed: ") + strerror(errno));
+        }
 
     if (static_cast<size_t>(numBytesSent) < msgSize)
     {
-        char errorMsg[100];
-        snprintf(errorMsg, sizeof(errorMsg), "Only %ld bytes out of %zu were sent", numBytesSent, msgSize);
+        char errorMsg[128];
+        snprintf(errorMsg, sizeof(errorMsg), "Only %zd bytes out of %zu were sent", numBytesSent, msgSize);
         throw std::runtime_error(errorMsg);
     }
 }
 
 void Client::OnWrite(int sock_fd)
 {
+    if (_ssl && !_tlsReady)
+    {
+        DriveHandshake(sock_fd);
+        return;
+    }
 }
 
 void Client::OnRead(int sock_fd)
 {
-    char receivedMessage[MAX_PACKET_SIZE] = {0};
-
-    ssize_t numOfBytesReceived = recv(sock_fd, receivedMessage, sizeof(receivedMessage) - 1, 0);
-    if (numOfBytesReceived < 1)
+    if (!_tlsReady)
     {
-        std::string disconnectionMessage = (numOfBytesReceived == 0) ? "Client closed connection" : strerror(errno);
-        _isConnected = false;
-        publishEvent(ClientEvent::DISCONNECTED, disconnectionMessage);
-
-        Epoll::GetInstance()->Leave(sock_fd);
-        ::close(sock_fd);
-        return;
+        DriveHandshake(sock_fd);
+        if (!_tlsReady)
+        {
+            return;
+        }
+    }
+    ssize_t numOfBytesReceived = 0;
+    char receivedMessage[MAX_PACKET_SIZE] = {0};
+    if (_ssl)
+    {
+        int r = SSL_read(_ssl, receivedMessage, sizeof(receivedMessage) - 1);
+        if (r > 0)
+        {
+            numOfBytesReceived = r;
+        }
+        else
+        {
+            int err = SSL_get_error(_ssl, r);
+            if (err == SSL_ERROR_WANT_READ || err == SSL_ERROR_WANT_WRITE)
+            {
+                return;
+            }
+            if (err == SSL_ERROR_ZERO_RETURN)
+            {
+                Disconnect(sock_fd, "TLS clean shutdown");
+                return;
+            }
+            Disconnect(sock_fd, std::string("SSL_read error: ") + tls::Err());
+            return;
+        }
     }
     else
     {
-        publishEvent(ClientEvent::INCOMING_MSG, std::string(receivedMessage, numOfBytesReceived));
+        numOfBytesReceived = ::recv(sock_fd, receivedMessage, sizeof(receivedMessage) - 1, 0);
+
+        if (numOfBytesReceived == 0)
+        {
+            Disconnect(sock_fd, "Client closed connection (EOF)");
+            return;
+        }
+
+        if (numOfBytesReceived < 0)
+        {
+            int err = errno;
+            if (err == EAGAIN || err == EWOULDBLOCK || err == EINTR)
+            {
+                return;
+            }
+            Disconnect(sock_fd, std::string("recv error: ") + strerror(err));
+            return;
+        }
     }
+    publishEvent(ClientEvent::INCOMING_MSG, std::string(receivedMessage, static_cast<size_t>(numOfBytesReceived)));
 }
 
 void Client::publishEvent(ClientEvent clientEvent, const std::string &msg)
@@ -110,4 +164,46 @@ void Client::close()
         _isConnected = false;
         ::close(_sockfd.get());
     }
+}
+
+void Client::Disconnect(int sock_fd, const std::string &reason)
+{
+    if (!_isConnected)
+    {
+        return;
+    }
+    _isConnected = false;
+    publishEvent(ClientEvent::DISCONNECTED, reason);
+    Epoll::GetInstance()->Leave(sock_fd);
+    ::close(sock_fd);
+}
+
+void Client::EnableTls(SSL_CTX *ctx)
+{
+    LOG_INFO("Enabling TLS for fd=%d", _sockfd.get());
+    _ssl = SSL_new(ctx);
+    if (!_ssl)
+    {
+        LOG_ERROR("SSL_new failed: %s", tls::Err().c_str());
+        return;
+    }
+    SSL_set_fd(_ssl, _sockfd.get());
+    SSL_set_accept_state(_ssl);
+}
+
+void Client::DriveHandshake(int fd)
+{
+    int r = SSL_accept(_ssl);
+    if (r == 1)
+    {
+        _tlsReady = true;
+        LOG_INFO("TLS ready");
+        return;
+    }
+
+    int e = SSL_get_error(_ssl, r);
+    if (e == SSL_ERROR_WANT_WRITE)
+        Epoll::GetInstance()->DataOutReady(fd);
+    else if (e != SSL_ERROR_WANT_READ)
+        LOG_ERROR("TLS fail: %s", tls::Err().c_str());
 }

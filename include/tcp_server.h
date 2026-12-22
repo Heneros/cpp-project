@@ -28,6 +28,8 @@
 #include "file_descriptor.h"
 #include "pipe_ret_t.h"
 #include "pollable.h"
+#include "tls.h"
+#include "epoll.h"
 
 class TcpServer : public Acceptable, public std::enable_shared_from_this<TcpServer>
 {
@@ -59,6 +61,7 @@ private:
 
     std::expected<void, std::string> sendToClient(Client &client, const char *msg, size_t size);
     std::optional<std::shared_ptr<Client>> findClientByIp(const std::string &clientIP);
+    std::unique_ptr<tls::Context> _tls;
 
 public:
     TcpServer();

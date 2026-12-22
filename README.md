@@ -9,7 +9,6 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 ###  Planned for Future
 - **С++26**  — С++ new features from 26 version to project
 - **AES message decryption** — End-to-end encryption for message payloads
-- **Message logging system** — Comprehensive logging for monitoring and debugging
 - **Google Test integration** — Unit and integration test suite
 - **Client management API** — `deleteClient()` functionality for runtime client removal
 - **IP-based client banning** — Security feature to block malicious clients
@@ -19,7 +18,8 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 - **Browser-accessible static pages** — Serve HTML, CSS, JavaScript, images, and other static content
 - **OpenSSL integration** — TLS/SSL support for secure encrypted connections
 - **Python** - Implement debug and analyze logs, automatization 
-
+- **cross-platform** support add
+- **Docs** 
 
 
 ## Implemented
@@ -28,7 +28,7 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 - **Auto-detection of IPv4/IPv6** — Automatically determines and handles both address families
 - **IPv6 support with sockaddr_storage** — Unified address handling for seamless IPv4/IPv6 compatibility
 - **Epoll + Thread Pool** — Efficient event-driven I/O with worker thread pool for optimal performance
-
+- **Message logging system** — Comprehensive logging for monitoring and debugging
 ---
 
 ##  Build and Launch
@@ -44,3 +44,5 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 **Start Server** `./build/tcp_server`
 
 **Start Client** `./build/tcp_client`
+
+**Start Tests** `ctest --test-dir build --output-on-failure`

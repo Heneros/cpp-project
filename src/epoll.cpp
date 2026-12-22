@@ -16,7 +16,6 @@
 #include "../include/epoll.h"
 #include "../include/log.h"
 
-
 std::shared_ptr<Epoll> Epoll::GetInstance()
 {
     static std::shared_ptr<Epoll> single = std::make_shared<Epoll>();
@@ -136,6 +135,15 @@ void Epoll::Leave(int sock_fd)
 void Epoll::DataOutReady(int sock_fd)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto it = fd_pollers_.find(sock_fd);
+    if (it == fd_pollers_.end())
+    {
+        return;
+    }
+    struct epoll_event ev = buildEpollEvents(it->second, /*want_out=*/true, /*want_in=*/true);
+
+    ev.data.fd = sock_fd;
+    ::epoll_ctl(epollfd_, EPOLL_CTL_MOD, sock_fd, &ev);
 }
 
 void Epoll::Wait()

@@ -143,9 +143,10 @@ int main()
     server = std::make_shared<TcpServer>();
 
     auto startRet = server->start(65124, 10);
+    // _tls = std::make_unique<tls::Context>("fd.crt", "fdd.key");
     if (!startRet.has_value())
     {
-        std::cout << "Error loading server: " << startRet.error() << "\n";
+        std::cerr << "Failed to start server: " << startRet.error() << "\n";
         return EXIT_FAILURE;
     }
     std::cout << "Server setup succeeded on port 65124\n";

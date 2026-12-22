@@ -11,6 +11,7 @@
 #include "../include/tcp_server.h"
 #include "../include/common.h"
 #include "../include/epoll.h"
+#include "../include/log.h"
 
 TcpServer::TcpServer()
 {
@@ -133,6 +134,10 @@ std::expected<void, std::string> TcpServer::start(int port, int maxNumOfClients)
     {
         bindAddress(port);
         listenToClients(maxNumOfClients);
+        LOG_INFO("Attempting to load TLS context (fd.crt and fdd.key)...");
+
+        _tls = std::make_unique<tls::Context>("fd.crt", "fdd.key");
+        LOG_INFO("SUCCESS: TLS context loaded!");
 
         int flags = ::fcntl(_sockfd.get(), F_GETFL, 0);
         ::fcntl(_sockfd.get(), F_SETFL, flags | O_NONBLOCK);
@@ -141,6 +146,8 @@ std::expected<void, std::string> TcpServer::start(int port, int maxNumOfClients)
     }
     catch (const std::runtime_error &error)
     {
+
+        LOG_ERROR("TLS Init failed: %s", error.what());
         return std::unexpected(error.what());
     }
     return {};
@@ -277,6 +284,11 @@ void TcpServer::OnAccept(int listen_sock)
 
     using namespace std::placeholders;
     newClient->setEventHandler(std::bind(&TcpServer::clientEventHandler, this, _1, _2, _3));
+
+    if (_tls)
+    {
+        newClient->EnableTls(_tls->get());
+    }
     {
         _clients[new_fd] = newClient;
     }

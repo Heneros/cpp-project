@@ -8,6 +8,8 @@ project(cpp_tcp)
 find_package(Threads)
 
 find_package(fmt REQUIRED)
+find_package(OpenSSL REQUIRED)
+
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -53,6 +55,13 @@ option(SAMPLE "Build other examples" ON)
 target_compile_definitions(${PROJECT_NAME} PRIVATE 
     $<$<CONFIG:Debug>:LOG_COMPILE_LEVEL=0>   
     $<$<CONFIG:Release>:LOG_COMPILE_LEVEL=2> 
+)
+
+target_link_libraries(${PROJECT_NAME} PUBLIC 
+OpenSSL::SSL 
+OpenSSL::Crypto
+fmt::fmt 
+Threads::Threads 
 )
 
 

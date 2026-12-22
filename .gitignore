@@ -8,3 +8,7 @@ cmake_install.cmake
 
 libcpp_tcp.a
 !CMakeLists.txt
+
+*.key
+fd.key
+fdd.key
