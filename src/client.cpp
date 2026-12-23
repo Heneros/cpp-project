@@ -15,7 +15,13 @@
 
 Client::Client(int fileDescriptor) : _ssl(nullptr), _tlsReady(false)
 {
+
     _sockfd.set(fileDescriptor);
+
+    const char *peer_str = _ip.empty() ? "unknown" : _ip.c_str();
+
+    logging::Scope ctx(_sockfd.get(), peer_str);
+
     LOG_INFO("Client created, fd=%d", _sockfd.get());
 }
 
@@ -40,7 +46,7 @@ bool Client::operator==(const Client &other) const
 void Client::send(const char *msg, size_t msgSize)
 {
 
-    // ssize_t numBytesSent = ::send(_sockfd.get(), msg, msgSize, MSG_NOSIGNAL);
+    logging::Scope ctx(_sockfd.get(), _ip.empty() ? "unknown" : _ip.c_str());
 
     size_t numBytesSent = _ssl ? SSL_write(_ssl, msg, static_cast<int>(msgSize)) : ::send(_sockfd.get(), msg, msgSize, MSG_NOSIGNAL);
     if (numBytesSent < 0)
@@ -53,6 +59,7 @@ void Client::send(const char *msg, size_t msgSize)
                 {
 
                     errno = EAGAIN;
+                    return;
                 }
             }
             throw std::runtime_error(std::string("send failed: ") + strerror(errno));
@@ -68,6 +75,7 @@ void Client::send(const char *msg, size_t msgSize)
 
 void Client::OnWrite(int sock_fd)
 {
+    logging::Scope ctx(sock_fd, _ip.empty() ? "unknown" : _ip.c_str());
     if (_ssl && !_tlsReady)
     {
         DriveHandshake(sock_fd);
@@ -77,11 +85,13 @@ void Client::OnWrite(int sock_fd)
 
 void Client::OnRead(int sock_fd)
 {
+    logging::Scope ctx(sock_fd, _ip.c_str());
     if (!_tlsReady)
     {
         DriveHandshake(sock_fd);
         if (!_tlsReady)
         {
+
             return;
         }
     }
@@ -145,13 +155,20 @@ void Client::publishEvent(ClientEvent clientEvent, const std::string &msg)
 void Client::print() const
 {
     const std::string connected = isConnected() ? "True" : "False";
+
     std::cout << "-----------------\n"
               << "IP address: " << getIp() << std::endl
               << "Connected?: " << connected << std::endl
               << "Socket FD: " << _sockfd.get() << std::endl;
+
+    LOG_INFO("Client info: IP=%s, Connected=%s, FD=%d",
+             getIp().c_str(),
+             connected.c_str(),
+             _sockfd.get());
 }
 void Client::OnClose(int sock_fd)
 {
+    logging::Scope ctx(sock_fd, _ip.empty() ? "unknown" : _ip.c_str());
     _isConnected = false;
     publishEvent(ClientEvent::DISCONNECTED, "Connection closed by Epoll");
     ::close(sock_fd);
@@ -159,6 +176,9 @@ void Client::OnClose(int sock_fd)
 
 void Client::close()
 {
+
+    logging::Scope ctx(_sockfd.get(), _ip.empty() ? "unknown" : _ip.c_str());
+    LOG_INFO("Client connection closed for fd=%d", _sockfd.get());
     if (_isConnected)
     {
         _isConnected = false;
@@ -168,11 +188,24 @@ void Client::close()
 
 void Client::Disconnect(int sock_fd, const std::string &reason)
 {
+    logging::Scope ctx(sock_fd, _ip.empty() ? "unknown" : _ip.c_str());
     if (!_isConnected)
     {
         return;
     }
     _isConnected = false;
+
+    if (_ssl)
+    {
+        int shutdown_result = SSL_shutdown(_ssl);
+        if (shutdown_result == 0)
+        {
+            SSL_shutdown(_ssl);
+        }
+        SSL_free(_ssl);
+        _ssl = nullptr;
+        LOG_INFO("TLS session closed for fd=%d", sock_fd);
+    }
     publishEvent(ClientEvent::DISCONNECTED, reason);
     Epoll::GetInstance()->Leave(sock_fd);
     ::close(sock_fd);
@@ -180,6 +213,8 @@ void Client::Disconnect(int sock_fd, const std::string &reason)
 
 void Client::EnableTls(SSL_CTX *ctx)
 {
+    logging::Scope ctx_log(_sockfd.get(), _ip.empty() ? "unknown" : _ip.c_str());
+
     LOG_INFO("Enabling TLS for fd=%d", _sockfd.get());
     _ssl = SSL_new(ctx);
     if (!_ssl)
@@ -193,6 +228,11 @@ void Client::EnableTls(SSL_CTX *ctx)
 
 void Client::DriveHandshake(int fd)
 {
+
+    logging::Scope ctx_log(_sockfd.get(), _ip.empty() ? "unknown" : _ip.c_str());
+
+    logging::Scope ctx(fd, _ip.c_str());
+    LOG_INFO("Enabling TLS for fd=%d", _sockfd.get());
     int r = SSL_accept(_ssl);
     if (r == 1)
     {

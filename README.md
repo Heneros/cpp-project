@@ -41,7 +41,7 @@ A modern, high-performance multithreaded TCP server written in C++ with epoll-ba
 
 **Build project** `./build.sh`
 
-**Start Server** `./build/tcp_server`
+**Start Server** `LOG_FILE=server.log ./build/tcp_server`
 
 **Start Client** `./build/tcp_client`
 

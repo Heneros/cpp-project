@@ -146,3 +146,13 @@ TEST_F(ClientIntegration, CloseMarksDisconnected)
     client->close();
     EXPECT_FALSE(client->isConnected());
 }
+
+TEST_F(ClientIntegration, TlsHandshakeSucceeds)
+{
+    tls::Context ctx("fd.crt", "fdd.key");
+
+    auto client = std::make_shared<Client>(sp.a);
+
+    client->EnableTls(ctx.get());
+    EXPECT_TRUE(client->isConnected());
+}

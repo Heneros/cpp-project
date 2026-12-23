@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <unordered_map>
+#include <cstdint>
 
 #include <thread>
 #include <functional>
@@ -72,7 +74,7 @@ public:
     void initializeSocket();
     void bindAddress(int port);
     void listenToClients(int maxNumOfClients);
-    std::string acceptClient(std::uint32_t timeout);
+    // std::string acceptClient(std::uint32_t timeout);
 
     void subscribe(const server_observer_t &observer);
 

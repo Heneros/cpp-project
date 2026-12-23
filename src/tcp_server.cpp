@@ -15,6 +15,7 @@
 
 TcpServer::TcpServer()
 {
+
     _subscribers.reserve(10);
     _clients.reserve(10);
     _stopRemoveClientsTask = false;
@@ -57,7 +58,7 @@ std::expected<void, std::string> TcpServer::deleteClient(const std::string &clie
             return std::unexpected("Client not found");
         }
         int fd = client.value()->Sock();
-
+        LOG_INFO("Manually deleting client %s (fd=%d)", clientIp.c_str(), fd);
         Epoll::GetInstance()->Leave(fd);
 
         client.value()->close();
@@ -67,6 +68,7 @@ std::expected<void, std::string> TcpServer::deleteClient(const std::string &clie
     }
     catch (const std::runtime_error &error)
     {
+        LOG_ERROR("Error deleting client %s: %s", clientIp.c_str(), error.what());
         return std::unexpected(error.what());
     }
 }
@@ -143,6 +145,8 @@ std::expected<void, std::string> TcpServer::start(int port, int maxNumOfClients)
         ::fcntl(_sockfd.get(), F_SETFL, flags | O_NONBLOCK);
 
         Epoll::GetInstance()->Join(_sockfd.get(), shared_from_this());
+
+        LOG_INFO("Server successfully started and listening on port %d", port);
     }
     catch (const std::runtime_error &error)
     {
@@ -253,11 +257,13 @@ void TcpServer::OnAccept(int listen_sock)
         {
             return;
         }
-        std::cerr << "accepted failed" << strerror(errno) << "\n";
+        LOG_ERROR("accept failed: %s", strerror(errno));
         return;
     }
+
     char ipStr[INET6_ADDRSTRLEN];
     std::string clientIp;
+    logging::Scope ctx(new_fd, clientIp.c_str());
     if (client_addr.ss_family == AF_INET)
     {
         struct sockaddr_in *ipv4_addr = (struct sockaddr_in *)&client_addr;
@@ -293,6 +299,7 @@ void TcpServer::OnAccept(int listen_sock)
         _clients[new_fd] = newClient;
     }
     Epoll::GetInstance()->Join(new_fd, newClient);
+    LOG_INFO("New client accepted and added to epoll");
 }
 
 std::expected<void, std::string> TcpServer::sendToAllClients(const char *msg, size_t size)
@@ -315,7 +322,7 @@ std::expected<void, std::string> TcpServer::sendToAllClients(const char *msg, si
     }
 
     bool atLeastOneSuccess = false;
-
+    int failedCount = 0;
     for (const auto &client : local_clients)
     {
         auto sendingResult = sendToClient(*client, msg, size);
@@ -326,13 +333,20 @@ std::expected<void, std::string> TcpServer::sendToAllClients(const char *msg, si
         }
         else
         {
-            std::cout << "[ERROR] sendingResult: " << sendingResult.error() << "\n";
+            failedCount++;
+            // std::cout << "[ERROR] sendingResult: " << sendingResult.error() << "\n";
+            LOG_ERROR("Failed to send to client %s: %s",
+                      client->getIp().c_str(),
+                      sendingResult.error().c_str());
         }
     }
 
     if (!atLeastOneSuccess)
     {
-        return std::unexpected("Failed to send to any client");
+        std::string finalError = "Failed to send to any client (" + std::to_string(failedCount) + " failures)";
+        LOG_ERROR("%s", finalError.c_str());
+        //  / return std::unexpected("Failed to send to any client");
+        return std::unexpected(finalError);
     }
 
     return {};
