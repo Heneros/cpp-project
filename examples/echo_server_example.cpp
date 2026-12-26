@@ -1,8 +1,7 @@
 #include <iostream>
 
-#include "../include/epoll.h"
-#include "../include/listener.h"
-
+#include "epoll.h"
+#include "listener.h"
 
 class EchoConnection : public Connection
 {
@@ -36,9 +35,9 @@ public:
     }
 };
 
-int main([[maybe_unused]] int argc,     
-         [[maybe_unused]] char *argv[], 
-         [[maybe_unused]] char *envp[]) 
+int main([[maybe_unused]] int argc,
+         [[maybe_unused]] char *argv[],
+         [[maybe_unused]] char *envp[])
 {
     auto p_listener = std::make_shared<EchoListener>();
 

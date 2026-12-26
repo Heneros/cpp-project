@@ -2,8 +2,8 @@
 #include <string>
 #include <vector>
 
-#include "../include/epoll.h"
-#include "../include/connector.h"
+#include "epoll.h"
+#include "connector.h"
 
 class EchoConnector : public Connector
 {
@@ -35,8 +35,7 @@ int main(
     p_connector->Bind("127.0.0.1", 30018);
     p_connector->Connect("127.0.0.1", 8000);
 
-    
-    Epoll::GetInstance()->Wait();
+        Epoll::GetInstance()->Wait();
 
     Epoll::GetInstance()->Leave(p_connector->Sock());
 }

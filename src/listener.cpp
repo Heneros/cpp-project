@@ -16,8 +16,8 @@
 
 #include <unistd.h>
 
-#include "../include/listener.h"
-#include "../include/epoll.h"
+#include "listener.h"
+#include "epoll.h"
 
 Connection::Connection(Stream::Type type, int listen_fd) : Stream(type)
 {

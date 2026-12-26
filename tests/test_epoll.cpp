@@ -8,8 +8,8 @@
 #include <stdexcept>
 #include <thread>
 
-#include "../include/epoll.h"
-#include "../include/pollable.h"
+#include "epoll.h"
+#include "pollable.h"
 
 struct SocketPair
 {

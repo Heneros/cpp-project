@@ -4,9 +4,9 @@
 #include <iostream>
 #include <memory>
 
-#include "../include/epoll.h"
-#include "../include/tcp_server.h"
-#include "../include/log.h"
+#include "epoll.h"
+#include "tcp_server.h"
+#include "log.h"
 
 using namespace std;
 

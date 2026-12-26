@@ -13,8 +13,8 @@
 #include <unistd.h>
 #include <sys/eventfd.h>
 
-#include "../include/epoll.h"
-#include "../include/log.h"
+#include "epoll.h"
+#include "log.h"
 
 std::shared_ptr<Epoll> Epoll::GetInstance()
 {

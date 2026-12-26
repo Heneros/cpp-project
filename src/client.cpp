@@ -7,11 +7,11 @@
 #include <iostream>
 
 // #include <thread>
-#include "../include/epoll.h"
-#include "../include/client.h"
-#include "../include/common.h"
-#include "../include/client.h"
-#include "../include/log.h"
+#include "epoll.h"
+#include "client.h"
+#include "common.h"
+#include "client.h"
+#include "log.h"
 
 Client::Client(int fileDescriptor) : _ssl(nullptr), _tlsReady(false)
 {

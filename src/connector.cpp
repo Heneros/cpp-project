@@ -9,8 +9,8 @@
 #include <errno.h>
 #include <netinet/in.h>
 #include <string.h>
-#include "../include/connector.h"
-#include "../include/epoll.h"
+#include "connector.h"
+#include "epoll.h"
 
 Connector::Connector(Stream::Type type, int domain) : Stream(type),
                                                       domain_(domain),

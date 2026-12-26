@@ -5,8 +5,8 @@
 
 #include <fcntl.h>
 
-#include "../include/tcp_client.h"
-#include "../include/epoll.h"
+#include "tcp_client.h"
+#include "epoll.h"
 
 std::shared_ptr<TcpClient> client;
 

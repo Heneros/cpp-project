@@ -12,6 +12,7 @@ RUN apk add --no-cache \
     git \
     gdb \
     valgrind \
+    zlib1g-dev \
     htop \
     vim \
     bash \

@@ -3,11 +3,11 @@
 #include <string_view>
 #include <algorithm>
 
-#include "../include/routes.h"
+#include "routes.h"
 
-#include "../include//file.h"
-#include "../include/gzip.h"
-#include "../include/log.h"
+#include "file.h"
+#include "gzip.h"
+#include "log.h"
 
 namespace
 {
@@ -144,8 +144,9 @@ HttpResponse handleEcho(const HttpRequest &request, bool shouldClose)
     {
         try
         {
+
             response.headers["Content-Encoding"] = "gzip";
-            // response.body = gzipCompress(body_to_send);
+            response.body = gzipCompress(body_to_send);
         }
         catch (const std::exception &)
         {

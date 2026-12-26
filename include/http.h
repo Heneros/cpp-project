@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include "../include/http_types.h"
+#include "http_types.h"
 #include <openssl/ssl.h>
 
 HttpRequest parseRequest(const std::string &request);

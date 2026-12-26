@@ -1,8 +1,7 @@
 #pragma once
 
 #include <string>
-#include "http_types.hpp"
-
+#include "http_types.h"
 
 HttpResponse handleRoot(bool shouldClose);
 HttpResponse handleEcho(const HttpRequest &request, bool shouldClose);

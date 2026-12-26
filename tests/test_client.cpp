@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include "../include/client.h"
+#include "client.h"
 
 struct SocketPair
 {

@@ -7,11 +7,11 @@
 #include <arpa/inet.h>
 #include <fcntl.h>
 
-#include "../include/client.h"
-#include "../include/tcp_server.h"
-#include "../include/common.h"
-#include "../include/epoll.h"
-#include "../include/log.h"
+#include "client.h"
+#include "tcp_server.h"
+#include "common.h"
+#include "epoll.h"
+#include "log.h"
 
 TcpServer::TcpServer()
 {

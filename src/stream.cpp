@@ -5,7 +5,7 @@
 #include <string.h>
 #include <sys/socket.h>
 
-#include "../include/stream.h"
+#include "stream.h"
 
 void Stream::Enqueue(std::vector<Byte> data)
 {

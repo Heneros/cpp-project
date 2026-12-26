@@ -1,8 +1,8 @@
 #include <fcntl.h>
 
-#include "../include/tcp_client.h"
-#include "../include/common.h"
-#include "../include/epoll.h"
+#include "tcp_client.h"
+#include "common.h"
+#include "epoll.h"
 
 TcpClient::TcpClient()
 {

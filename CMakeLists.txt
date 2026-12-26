@@ -23,12 +23,17 @@ add_library(${PROJECT_NAME}
 src/tcp_server.cpp
 src/pipe_ret_t.cpp
 src/connector.cpp
+   src/gzip.cpp  
+      src/routes.cpp  
    src/tcp_client.cpp  
 src/common.cpp
 src/epoll.cpp
 src/stream.cpp
 src/listener.cpp
 src/client.cpp)
+
+
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/include)
 
 option(SERVER_EXAMPLE "Build SERVER" ON)
 option(SAMPLE "Enable the sample feature for demonstration purposes" ON)
@@ -63,6 +68,9 @@ OpenSSL::Crypto
 fmt::fmt 
 Threads::Threads 
 )
+
+
+
 
 
 if(SERVER_EXAMPLE)
