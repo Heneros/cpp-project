@@ -28,9 +28,30 @@ void printMenu()
 void onIncomingMsg1(const std::string &clientIP, const char *msg, size_t size)
 {
     std::string msgStr(msg, size);
-    std::cout << "Observer1 got client msg: " << msgStr << "\n";
+    std::cout << "\n--- Observer1 got client msg ---\n"
+              << msgStr << "\n------------------------------\n";
+    std::string httpResponse =
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/plain\r\n"
+        "Content-Length: 13\r\n"
+        "Connection: close\r\n"
+        "\r\n"
+        "Hello, curl!\n";
+
+    std::cout << "Sending response to " << clientIP << "...\n";
+
+    auto result = server->sendToClient(clientIP, httpResponse.c_str(), httpResponse.size());
+    if (!result.has_value())
+    {
+        std::cout << "Failed to send response: " << result.error() << "\n";
+    }
+    else
+    {
+        std::cout << "Response sent successfully!\n";
+    }
     printMenu();
 }
+
 void onIncomingMsg2(const std::string &clientIP, const char *msg, size_t size)
 {
     std::string msgStr(msg, size);

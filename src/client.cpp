@@ -45,26 +45,22 @@ bool Client::operator==(const Client &other) const
 
 void Client::send(const char *msg, size_t msgSize)
 {
-
     logging::Scope ctx(_sockfd.get(), _ip.empty() ? "unknown" : _ip.c_str());
-
     size_t numBytesSent = _ssl ? SSL_write(_ssl, msg, static_cast<int>(msgSize)) : ::send(_sockfd.get(), msg, msgSize, MSG_NOSIGNAL);
     if (numBytesSent < 0)
-        if (numBytesSent < 0)
+    {
+        if (_ssl)
         {
-            if (_ssl)
+            int e = SSL_get_error(_ssl, numBytesSent);
+            if (e == SSL_ERROR_WANT_WRITE || e == SSL_ERROR_WANT_READ)
             {
-                int e = SSL_get_error(_ssl, numBytesSent);
-                if (e == SSL_ERROR_WANT_WRITE || e == SSL_ERROR_WANT_READ)
-                {
 
-                    errno = EAGAIN;
-                    return;
-                }
+                errno = EAGAIN;
+                return;
             }
-            throw std::runtime_error(std::string("send failed: ") + strerror(errno));
         }
-
+        throw std::runtime_error(std::string("send failed: ") + strerror(errno));
+    }
     if (static_cast<size_t>(numBytesSent) < msgSize)
     {
         char errorMsg[128];
@@ -86,7 +82,7 @@ void Client::OnWrite(int sock_fd)
 void Client::OnRead(int sock_fd)
 {
     logging::Scope ctx(sock_fd, _ip.c_str());
-    if (!_tlsReady)
+    if (_ssl && !_tlsReady)
     {
         DriveHandshake(sock_fd);
         if (!_tlsReady)
@@ -97,6 +93,7 @@ void Client::OnRead(int sock_fd)
     }
     ssize_t numOfBytesReceived = 0;
     char receivedMessage[MAX_PACKET_SIZE] = {0};
+
     if (_ssl)
     {
         int r = SSL_read(_ssl, receivedMessage, sizeof(receivedMessage) - 1);
@@ -220,6 +217,7 @@ void Client::EnableTls(SSL_CTX *ctx)
     if (!_ssl)
     {
         LOG_ERROR("SSL_new failed: %s", tls::Err().c_str());
+        Disconnect(_sockfd.get(), "Failed to create SSL object");
         return;
     }
     SSL_set_fd(_ssl, _sockfd.get());
@@ -231,19 +229,30 @@ void Client::DriveHandshake(int fd)
 
     logging::Scope ctx_log(_sockfd.get(), _ip.empty() ? "unknown" : _ip.c_str());
 
-    logging::Scope ctx(fd, _ip.c_str());
-    LOG_INFO("Enabling TLS for fd=%d", _sockfd.get());
     int r = SSL_accept(_ssl);
     if (r == 1)
     {
         _tlsReady = true;
-        LOG_INFO("TLS ready");
+
+        const SSL_CIPHER *cipher = SSL_get_current_cipher(_ssl);
+        const char *cipher_name = cipher ? SSL_CIPHER_get_name(cipher) : "unknown";
+
+        LOG_INFO("TLS handshake successful: %s", cipher_name);
+        Epoll::GetInstance()->DataOutClear(fd);
         return;
     }
 
     int e = SSL_get_error(_ssl, r);
     if (e == SSL_ERROR_WANT_WRITE)
+    {
         Epoll::GetInstance()->DataOutReady(fd);
+        return;
+    }
     else if (e != SSL_ERROR_WANT_READ)
-        LOG_ERROR("TLS fail: %s", tls::Err().c_str());
+    {
+        return;
+    }
+
+    LOG_WARN("TLS handshake failed (fd=%d): %s. Closing connection.", fd, tls::Err().c_str());
+    Disconnect(fd, "TLS handshake failed");
 }
