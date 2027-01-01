@@ -30,17 +30,43 @@ void onIncomingMsg(std::shared_ptr<std::vector<char>> msg)
 
 int getMenuSelection()
 {
-    int selection = 0;
-    std::cin >> selection;
-    if (!std::cin)
+    std::string line;
+    std::cout << "select one of the following options: \n"
+              << "1. send message to server\n"
+              << "2. close client and exit\n"
+              << "> ";
+    // int selection = 0;
+    // std::cin >> selection;
+    // if (!std::cin)
+    // {
+    //     throw std::runtime_error("invalid menu input. expected a number, but got something else");
+    // }
+    if (!std::getline(std::cin, line))
     {
-        throw std::runtime_error("invalid menu input. expected a number, but got something else");
+        return 2;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    return selection;
+
+    line.erase(0, line.find_first_not_of(" \t\r\n"));
+    line.erase(line.find_last_not_of(" \t\r\n") + 1);
+
+    if (line.empty())
+    {
+        return -1;
+    }
+    try
+    {
+        return std::stoi(line);
+    }
+    catch (const std::exception &)
+    {
+        std::cout << "Invalid input. Please enter a number (1 or 2).\n";
+        return -1;
+    }
+    // std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    // return line;
 }
 
-int handleMenuSelection(int selection)
+bool handleMenuSelection(int selection)
 {
     static const int minSelection = 1;
     static const int maxSelection = 2;
@@ -113,24 +139,15 @@ int main()
     while (!shouldTerminate)
     {
         printMenu();
-        int choice;
-        std::cin >> choice;
-        std::cin.ignore();
+        int selection = getMenuSelection();
 
-        if (choice == 1)
+        if (selection != -1)
         {
-            std::string msg;
-            std::getline(std::cin, msg);
-            auto sendRet = client->sendMsg(msg.c_str(), msg.size());
-            if (!sendRet.has_value())
-                std::cout << "Send error: " << sendRet.error() << "\n";
-        }
-        else if (choice == 2)
-        {
-            shouldTerminate = true;
+            shouldTerminate = handleMenuSelection(selection);
         }
     }
 
+    std::cout << "Shutting down client...\n";
     Epoll::GetInstance()->Terminate();
     if (epollThread.joinable())
         epollThread.join();

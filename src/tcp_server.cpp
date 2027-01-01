@@ -262,8 +262,8 @@ void TcpServer::OnAccept(int listen_sock)
     }
 
     char ipStr[INET6_ADDRSTRLEN];
-    std::string clientIp;
-    logging::Scope ctx(new_fd, clientIp.c_str());
+    std::string clientIp = "unknown";
+    // logging::Scope ctx(new_fd, clientIp.c_str());
     if (client_addr.ss_family == AF_INET)
     {
         struct sockaddr_in *ipv4_addr = (struct sockaddr_in *)&client_addr;
@@ -285,6 +285,8 @@ void TcpServer::OnAccept(int listen_sock)
         }
         clientIp = ipStr;
     }
+    logging::Scope ctx(new_fd, clientIp.c_str());
+
     auto newClient = std::make_shared<Client>(new_fd);
     newClient->setIp(clientIp);
 
@@ -295,9 +297,7 @@ void TcpServer::OnAccept(int listen_sock)
     {
         newClient->EnableTls(_tls->get());
     }
-    {
-        _clients[new_fd] = newClient;
-    }
+    _clients[new_fd] = newClient;
     Epoll::GetInstance()->Join(new_fd, newClient);
     LOG_INFO("New client accepted and added to epoll");
 }
