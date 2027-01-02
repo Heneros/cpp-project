@@ -3,10 +3,16 @@
 
 #include <iostream>
 #include <memory>
+#include <limits>
+#include <atomic>
+#include <string>
+#include <thread>
 
 #include "epoll.h"
 #include "tcp_server.h"
 #include "log.h"
+#include "http.h"
+#include "routes.h"
 
 using namespace std;
 
@@ -30,15 +36,10 @@ void onIncomingMsg1(const std::string &clientIP, const char *msg, size_t size)
     std::string msgStr(msg, size);
     std::cout << "\n--- Observer1 got client msg ---\n"
               << msgStr << "\n------------------------------\n";
-    std::string httpResponse =
-        "HTTP/1.1 200 OK\r\n"
-        "Content-Type: text/plain\r\n"
-        "Content-Length: 13\r\n"
-        "Connection: close\r\n"
-        "\r\n"
-        "Hello, curl!\n";
 
-    std::cout << "Sending response to " << clientIP << "...\n";
+    HttpRequest request = parseRequest(msgStr);
+    HttpResponse response = buildResponse(request, "./", false);
+    std::string httpResponse = serializeResponse(response);
 
     auto result = server->sendToClient(clientIP, httpResponse.c_str(), httpResponse.size());
     if (!result.has_value())
@@ -66,18 +67,28 @@ void onClientDisconnected(const std::string &ip, const std::string &msg)
 
 int getMenuSelection()
 {
-    int selection = 0;
-    std::cin >> selection;
-    if (!std::cin)
+    std::string line;
+    if (!std::getline(std::cin, line))
     {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(),
-                        '\n');
-        throw std::runtime_error("invalid menu input. expected a number, but got something else");
+        return 4;
+    }
+    line.erase(0, line.find_first_not_of(" \t\r\n")); 
+    line.erase(line.find_last_not_of(" \t\r\n") + 1);
+
+    if (line.empty())
+    {
+        return -1; 
+    }
+
+        try
+    {
+        return std::stoi(line);
+    }
+    catch (const std::exception &)
+    {
+        std::cout << "Invalid input. Please enter a number (1-4).\n";
         return -1;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    return selection;
 }
 
 bool handleMenuSelection(int selection)

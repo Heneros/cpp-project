@@ -16,3 +16,44 @@
 16:48:07.795 [INFO ] [t119157] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:142: SUCCESS: TLS context loaded!
 16:48:07.795 [DEBUG] [t119157] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/epoll.cpp:58: epoll created epollfd=5 eventfd=6
 16:48:07.795 [INFO ] [t119157] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:149: Server successfully started and listening on port 65124
+15:48:42.910 [INFO ] [t49611] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/examples/server_example.cpp:162: server starting
+15:48:42.929 [INFO ] [t49611] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:139: Attempting to load TLS context (fd.crt and fdd.key)...
+15:48:42.976 [INFO ] [t49611] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:142: SUCCESS: TLS context loaded!
+15:48:42.977 [DEBUG] [t49611] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/epoll.cpp:58: epoll created epollfd=5 eventfd=6
+15:48:42.977 [INFO ] [t49611] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:149: Server successfully started and listening on port 65124
+16:50:55.617 [INFO ] [t64775] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/examples/server_example.cpp:162: server starting
+16:50:55.619 [INFO ] [t64775] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:139: Attempting to load TLS context (fd.crt and fdd.key)...
+16:50:55.702 [INFO ] [t64775] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:142: SUCCESS: TLS context loaded!
+16:50:55.702 [DEBUG] [t64775] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/epoll.cpp:58: epoll created epollfd=5 eventfd=6
+16:50:55.703 [INFO ] [t64775] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:149: Server successfully started and listening on port 65124
+16:51:18.857 [INFO ] [t64776] [fd=7 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=7
+16:51:18.859 [INFO ] [t64776] [fd=7 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=7
+16:51:18.859 [INFO ] [t64776] [fd=7 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+16:54:57.192 [INFO ] [t64776] [fd=8 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=8
+16:54:57.227 [INFO ] [t64776] [fd=8 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=8
+16:54:57.228 [INFO ] [t64776] [fd=8 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+16:55:52.691 [INFO ] [t64776] [fd=9 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=9
+16:55:52.691 [INFO ] [t64776] [fd=9 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=9
+16:55:52.691 [INFO ] [t64776] [fd=9 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+16:56:18.770 [INFO ] [t64776] [fd=10 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=10
+16:56:18.771 [INFO ] [t64776] [fd=10 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=10
+16:56:18.772 [INFO ] [t64776] [fd=10 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+17:00:09.328 [INFO ] [t64776] [fd=11 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=11
+17:00:09.329 [INFO ] [t64776] [fd=11 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=11
+17:00:09.331 [INFO ] [t64776] [fd=11 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+17:03:37.895 [INFO ] [t64776] [fd=12 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=12
+17:03:37.920 [INFO ] [t64776] [fd=12 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=12
+17:03:37.922 [INFO ] [t64776] [fd=12 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+18:49:37.684 [INFO ] [t98966] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/examples/server_example.cpp:173: server starting
+18:49:37.696 [INFO ] [t98966] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:139: Attempting to load TLS context (fd.crt and fdd.key)...
+18:49:37.731 [INFO ] [t98966] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:142: SUCCESS: TLS context loaded!
+18:49:37.731 [DEBUG] [t98966] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/epoll.cpp:58: epoll created epollfd=5 eventfd=6
+18:49:37.732 [INFO ] [t98966] [fd=-1 peer=-] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:149: Server successfully started and listening on port 65124
+18:49:50.474 [INFO ] [t98967] [fd=7 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=7
+18:49:50.474 [INFO ] [t98967] [fd=7 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=7
+18:49:50.475 [INFO ] [t98967] [fd=7 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+18:50:05.910 [INFO ] [t98967] [fd=8 peer=unknown] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:25: Client created, fd=8
+18:50:05.911 [INFO ] [t98967] [fd=8 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:215: Enabling TLS for fd=8
+18:50:05.926 [INFO ] [t98967] [fd=8 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/tcp_server.cpp:302: New client accepted and added to epoll
+18:50:05.930 [INFO ] [t98967] [fd=8 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:240: TLS handshake successful: TLS_AES_256_GCM_SHA384
+18:50:05.972 [INFO ] [t98967] [fd=8 peer=127.0.0.1] /media/rustam/Transcend/common/c++/cpp-tcp/src/client.cpp:204: TLS session closed for fd=8

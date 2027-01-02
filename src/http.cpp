@@ -48,8 +48,7 @@ namespace
     };
 }
 
-std::string
-serializeResponse(const HttpResponse &response)
+std::string serializeResponse(const HttpResponse &response)
 {
     std::string raw;
     raw.reserve(
@@ -196,7 +195,6 @@ bool tryExtractCompleteRequest(std::string &receiveBuffer, std::string &request)
     return true;
 }
 
-
 /// ws
 void wthread_handleClient(int client_fd, SSL *ssl, const std::string &directory)
 {
@@ -271,4 +269,3 @@ void wthread_handleClient(int client_fd, SSL *ssl, const std::string &directory)
         }
     }
 }
-

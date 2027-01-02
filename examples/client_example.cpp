@@ -35,12 +35,7 @@ int getMenuSelection()
               << "1. send message to server\n"
               << "2. close client and exit\n"
               << "> ";
-    // int selection = 0;
-    // std::cin >> selection;
-    // if (!std::cin)
-    // {
-    //     throw std::runtime_error("invalid menu input. expected a number, but got something else");
-    // }
+
     if (!std::getline(std::cin, line))
     {
         return 2;
